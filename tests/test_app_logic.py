@@ -92,3 +92,38 @@ def test_all_page_render_functions_importable() -> None:
     assert set(PAGES.keys()) == expected_pages
     for fn in PAGES.values():
         assert callable(fn)
+
+
+def test_hosted_entrypoint_boots_and_renders_all_8_pages_without_exception(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    from src.config import PROJECT_ROOT
+
+    monkeypatch.setenv("DEMO_MODE", "true")
+    app_path = str(PROJECT_ROOT / "streamlit_app.py")
+    at = AppTest.from_file(app_path, default_timeout=60)
+    at.run()
+    assert not at.exception, f"Initial boot exception: {at.exception}"
+
+    # Verify synthetic demo banner is clearly rendered on hosted entry point
+    all_markdown = " ".join(m.value for m in at.markdown)
+    assert "SYNTHETIC DEMO MODE ACTIVE" in all_markdown
+
+    # Click through all 8 pages in sidebar radio and confirm zero runtime exceptions
+    expected_pages = [
+        "Executive Overview",
+        "Sales Intelligence",
+        "Customer Intelligence",
+        "Seller Intelligence",
+        "Logistics Intelligence",
+        "AI Forecasting",
+        "Data Quality",
+        "Business Recommendations",
+    ]
+    for page_name in expected_pages:
+        at.sidebar.radio[0].set_value(page_name).run()
+        assert not at.exception, f"Page '{page_name}' raised exception: {at.exception}"
+

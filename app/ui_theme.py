@@ -51,9 +51,15 @@ def inject_custom_css() -> None:
         section[data-testid="stSidebar"] h3,
         section[data-testid="stSidebar"] label,
         section[data-testid="stSidebar"] p,
-        section[data-testid="stSidebar"] span,
         section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {{
-            color: #E2E8F0 !important;
+            color: #E2E8F0;
+        }}
+        section[data-testid="stSidebar"] div[data-baseweb="select"] span,
+        section[data-testid="stSidebar"] div[data-baseweb="input"] input {{
+            color: {NAVY};
+        }}
+        section[data-testid="stSidebar"] span[data-baseweb="tag"] span {{
+            color: #FFFFFF;
         }}
         section[data-testid="stSidebar"] .stButton > button {{
             background-color: {SLATE_DARK};
@@ -169,6 +175,24 @@ def inject_custom_css() -> None:
             border-top: 1px solid {BORDER};
             padding-top: 0.75rem;
             margin-top: 2rem;
+        }}
+        /* Responsive mobile adjustments */
+        @media (max-width: 768px) {{
+            .block-container {{
+                padding-left: 0.9rem;
+                padding-right: 0.9rem;
+                padding-top: 1rem;
+            }}
+            .ciq-kpi-card {{
+                padding: 0.75rem 0.9rem;
+                margin-bottom: 0.5rem;
+            }}
+            .ciq-kpi-value {{
+                font-size: 1.25rem;
+            }}
+            h1 {{
+                font-size: 1.55rem;
+            }}
         }}
         </style>
         """,

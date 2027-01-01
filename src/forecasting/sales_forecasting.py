@@ -154,26 +154,25 @@ def prepare_sales_timeseries(
         median_orders = float(full_df.loc[full_df["orders_count"] > 0, "orders_count"].median())
         low_vol_threshold = max(1.0, 0.20 * median_orders)
 
-        # Trim sparse/partial leading periods (e.g., partial first week or Olist 2016 ramp-up gaps).
+        # Trim sparse/partial leading periods (e.g., partial first week or Olist 2016 ramp-up).
         while len(full_df) > 10:
             row = full_df.iloc[0]
-            is_partial = (freq == "W-MON" and int(row["active_days"]) < 7) or (
-                float(row["orders_count"]) < low_vol_threshold
-            )
-            if is_partial:
-                trimmed_leading.append(str(row["period_start"].date()))
+            period_start = row["period_start"]
+            is_partial_edge = freq == "W-MON" and min_ts > period_start
+            if is_partial_edge or float(row["orders_count"]) < low_vol_threshold:
+                trimmed_leading.append(str(period_start.date()))
                 full_df = full_df.iloc[1:].reset_index(drop=True)
             else:
                 break
 
-        # Trim partial trailing period (common in Olist's last observed week/month).
+        # Trim partial trailing period (e.g., partial last week in Olist export).
         while len(full_df) > 10:
             row = full_df.iloc[-1]
-            is_partial = (freq == "W-MON" and int(row["active_days"]) < 7) or (
-                float(row["orders_count"]) < low_vol_threshold
-            )
-            if is_partial:
-                trimmed_trailing.append(str(row["period_start"].date()))
+            period_start = row["period_start"]
+            period_end = period_start + pd.Timedelta(days=6)
+            is_partial_edge = freq == "W-MON" and max_ts < period_end
+            if is_partial_edge or float(row["orders_count"]) < low_vol_threshold:
+                trimmed_trailing.append(str(period_start.date()))
                 full_df = full_df.iloc[:-1].reset_index(drop=True)
             else:
                 break

@@ -64,7 +64,12 @@ def compute_cohort_retention(
     )
 
     all_cohorts = sorted(cohort_sizes.keys())
-    max_offset = int(df["months_since_acquisition"].max()) if not df.empty else 0
+    min_cohort_period = pd.Period(all_cohorts[0], freq="M")
+    max_calendar_offset = (
+        (max_observed_period.year - min_cohort_period.year) * 12
+        + (max_observed_period.month - min_cohort_period.month)
+    )
+    max_offset = max(int(df["months_since_acquisition"].max()), int(max_calendar_offset))
 
     rows: list[dict] = []
     for cohort_str in all_cohorts:

@@ -13,7 +13,7 @@ import pytest
 from sqlalchemy import create_engine
 
 from app.data_service import get_filter_bounds
-from database.connection import test_connection
+from database.connection import test_connection as check_db_connection
 from src.analytics import AnalyticsDataset
 from src.config import PROJECT_ROOT
 from src.forecasting.customer_segmentation import (
@@ -102,7 +102,7 @@ def test_database_connection_failure_returns_false_cleanly() -> None:
         connect_args={"connect_timeout": 1},
     )
     try:
-        assert test_connection(bad_engine) is False
+        assert check_db_connection(bad_engine) is False
     finally:
         bad_engine.dispose()
 

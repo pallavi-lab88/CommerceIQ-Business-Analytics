@@ -17,7 +17,7 @@ import argparse
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -124,7 +124,7 @@ def _build_structured_insights(
         lt_rev = late_out.iloc[0]["avg_review_score"]
         rev_evidence = (
             f"Average review score is {ot_rev:.2f} for on-time delivered orders versus {lt_rev:.2f} "
-            f"for late delivered orders — delivery delays are associated with lower review scores "
+            "for late delivered orders — delivery delays are associated with lower review scores "
             "(observational correlation; does not establish sole causation)."
         )
     else:
@@ -306,7 +306,7 @@ def generate_executive_insights(dataset: AnalyticsDataset) -> dict[str, Any]:
     )
 
     return {
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "data_source": dataset.data_source,
         "backend": dataset.backend,
         "observed_date_range": {"start": date_min, "end": date_max},

@@ -272,7 +272,7 @@ def run_delivery_delay_prediction(
             "status": "INFEASIBLE",
             "prediction_time": "order_approved_at",
             "reason": (
-                f"Insufficient late-delivery positives across chronological splits "
+                "Insufficient late-delivery positives across chronological splits "
                 f"(train={pos_train}, val={pos_val}, test={pos_test}; need >= {min_positives_per_split} each). "
                 "Skipping model fit rather than reporting misleading classification accuracy."
             ),

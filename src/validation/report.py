@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from src.preprocessing.cleaners import CleanedBundle
@@ -39,7 +39,7 @@ def build_report_payload(
 
     return {
         "run_id": run_id,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "data_source": data_source,
         "summary": {
             "total_checks": len(checks),

@@ -12,7 +12,7 @@ import argparse
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.analytics.data_loader import AnalyticsDataset, load_analytics_dataset
 from src.config import load_settings
@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     delay_paths = save_delay_artifacts(delay_res, out_dir)
 
     summary = {
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "data_source": dataset.data_source,
         "backend": dataset.backend,
         "sales_forecasting": {

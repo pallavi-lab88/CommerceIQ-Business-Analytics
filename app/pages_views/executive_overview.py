@@ -104,13 +104,21 @@ def render_executive_overview(view: FilteredView, dataset: AnalyticsDataset) -> 
     left, right = st.columns([3, 2])
     with left:
         monthly = compute_monthly_sales_trends(view.fact_orders)
+        trend_long = monthly.melt(
+            id_vars=["year_month"],
+            value_vars=["item_gmv", "customer_payments"],
+            var_name="Metric",
+            value_name="Amount",
+        )
+        trend_long["Amount"] = trend_long["Amount"].astype(float)
         fig_trend = px.line(
-            monthly,
+            trend_long,
             x="year_month",
-            y=["item_gmv", "customer_payments"],
+            y="Amount",
+            color="Metric",
             markers=True,
             title="Monthly Sales Trend (Item GMV vs. Customer Payments)",
-            labels={"year_month": "Month", "value": "Amount (R$)", "variable": "Metric"},
+            labels={"year_month": "Month", "Amount": "Amount (R$)"},
             color_discrete_map={"item_gmv": INDIGO, "customer_payments": TEAL},
         )
         fig_trend = style_plotly_fig(fig_trend, height=370)

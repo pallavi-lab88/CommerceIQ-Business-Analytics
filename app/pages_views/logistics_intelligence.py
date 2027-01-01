@@ -94,13 +94,21 @@ def render_logistics_intelligence(view: FilteredView, dataset: AnalyticsDataset)
 
         left, right = st.columns(2)
         with left:
+            dur_long = monthly_sla.melt(
+                id_vars=["purchase_year_month"],
+                value_vars=["avg_delivery_days", "avg_estimated_days"],
+                var_name="Metric",
+                value_name="Days",
+            )
+            dur_long["Days"] = dur_long["Days"].astype(float)
             fig_dur = px.line(
-                monthly_sla,
+                dur_long,
                 x="purchase_year_month",
-                y=["avg_delivery_days", "avg_estimated_days"],
+                y="Days",
+                color="Metric",
                 markers=True,
                 title="Actual vs. Estimated Delivery Duration (Days)",
-                labels={"purchase_year_month": "Month", "value": "Days", "variable": "Metric"},
+                labels={"purchase_year_month": "Month"},
                 color_discrete_map={"avg_delivery_days": INDIGO, "avg_estimated_days": TEAL},
             )
             st.plotly_chart(style_plotly_fig(fig_dur, height=340), use_container_width=True)
@@ -141,12 +149,21 @@ def render_logistics_intelligence(view: FilteredView, dataset: AnalyticsDataset)
     with tab_cancel:
         cancels = compute_cancellation_analysis(view.fact_orders)
         if not cancels["by_month"].empty:
+            cancel_long = cancels["by_month"].melt(
+                id_vars=["year_month"],
+                value_vars=["canceled_orders", "unavailable_orders"],
+                var_name="Status",
+                value_name="Orders",
+            )
+            cancel_long["Orders"] = cancel_long["Orders"].astype(float)
             fig_c = px.bar(
-                cancels["by_month"],
+                cancel_long,
                 x="year_month",
-                y=["canceled_orders", "unavailable_orders"],
+                y="Orders",
+                color="Status",
+                barmode="stack",
                 title="Monthly Canceled & Unavailable Orders",
-                labels={"year_month": "Month", "value": "Orders", "variable": "Status"},
+                labels={"year_month": "Month"},
                 color_discrete_map={"canceled_orders": ROSE, "unavailable_orders": AMBER},
             )
             st.plotly_chart(style_plotly_fig(fig_c, height=340), use_container_width=True)

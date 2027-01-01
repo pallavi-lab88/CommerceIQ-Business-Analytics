@@ -108,12 +108,21 @@ def render_customer_intelligence(view: FilteredView, dataset: AnalyticsDataset) 
     with tab_acq:
         acq_df = compute_monthly_acquisition_and_retention(view.fact_orders)
         if not acq_df.empty:
+            acq_long = acq_df.melt(
+                id_vars=["year_month"],
+                value_vars=["new_customers", "returning_customers"],
+                var_name="Type",
+                value_name="Customers",
+            )
+            acq_long["Customers"] = acq_long["Customers"].astype(float)
             fig_acq = px.bar(
-                acq_df,
+                acq_long,
                 x="year_month",
-                y=["new_customers", "returning_customers"],
+                y="Customers",
+                color="Type",
+                barmode="stack",
                 title="Monthly Active Customers: Newly Acquired vs. Returning",
-                labels={"year_month": "Month", "value": "Unique Customers", "variable": "Type"},
+                labels={"year_month": "Month", "Customers": "Unique Customers"},
                 color_discrete_map={"new_customers": INDIGO, "returning_customers": TEAL},
             )
             st.plotly_chart(style_plotly_fig(fig_acq, height=370), use_container_width=True)

@@ -65,12 +65,21 @@ def render_sales_intelligence(view: FilteredView, dataset: AnalyticsDataset) -> 
 
     st.write("")
     monthly = compute_monthly_sales_trends(view.fact_orders)
+    monthly_long = monthly.melt(
+        id_vars=["year_month"],
+        value_vars=["item_gmv", "freight_charges"],
+        var_name="Component",
+        value_name="Amount",
+    )
+    monthly_long["Amount"] = monthly_long["Amount"].astype(float)
     fig_m = px.bar(
-        monthly,
+        monthly_long,
         x="year_month",
-        y=["item_gmv", "freight_charges"],
+        y="Amount",
+        color="Component",
+        barmode="stack",
         title="Monthly Item GMV & Freight Charges",
-        labels={"year_month": "Month", "value": "Amount (R$)", "variable": "Component"},
+        labels={"year_month": "Month", "Amount": "Amount (R$)"},
         color_discrete_map={"item_gmv": INDIGO, "freight_charges": TEAL},
     )
     st.plotly_chart(style_plotly_fig(fig_m, height=360), use_container_width=True)

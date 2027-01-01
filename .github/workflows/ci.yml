@@ -37,7 +37,22 @@ jobs:
         run: ruff check --output-format=github src database app tests
 
       - name: Run Pytest suite with coverage
-        run: pytest --cov=src --cov-report=term-missing
+        run: pytest --cov=src --cov-report=term-missing --junitxml=pytest-report.xml
+
+      - name: Publish Pytest failure annotations
+        if: failure() && hashFiles('pytest-report.xml') != ''
+        run: |
+          python -c "
+          import xml.etree.ElementTree as ET
+          tree = ET.parse('pytest-report.xml')
+          for tc in tree.iter('testcase'):
+              fail = tc.find('failure')
+              err = tc.find('error')
+              node = fail if fail is not None else err
+              if node is not None:
+                  msg = (node.attrib.get('message', '') + ' | ' + (node.text or '').strip())[:600].replace('\n', ' ')
+                  print(f'::error title={tc.attrib.get(\"classname\")}.{tc.attrib.get(\"name\")}::{msg}')
+          "
 
       - name: Smoke test demo ETL, insights & ML pipelines (synthetic demo only)
         run: |

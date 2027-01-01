@@ -1,0 +1,13 @@
+# Lean runtime dependencies for free hosted demo deployment (e.g., Streamlit Community Cloud).
+# Excludes dev/test/lint packages and local PostgreSQL driver to keep builds fast and lightweight.
+# For full local development (PostgreSQL + Pytest + Ruff), use `requirements.txt`.
+
+pandas>=2.2.0,<3.0.0
+numpy>=1.26.0,<2.0.0
+pyarrow>=15.0.0,<19.0.0
+SQLAlchemy>=2.0.29,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+scikit-learn>=1.4.2,<2.0.0
+joblib>=1.4.0,<2.0.0
+plotly>=5.20.0,<6.0.0
+streamlit>=1.33.0,<2.0.0

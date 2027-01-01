@@ -251,7 +251,7 @@ CommerceIQ-Business-Analytics/
 
 - [Business Requirements](docs/BUSINESS_REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [ER Diagram](docs/ER_DIAGRAM.md)
 - [Data Dictionary](docs/DATA_DICTIONARY.md) · [KPI Definitions](docs/KPI_DEFINITIONS.md) · [Model Cards](docs/MODEL_CARDS.md)
-- [Installation Guide](docs/INSTALLATION.md) · [Database Config](docs/DATABASE_CONFIG.md) · [Power BI Setup](powerbi/POWER_BI_SETUP.md)
+- [Installation Guide](docs/INSTALLATION.md) · [Database Config](docs/DATABASE_CONFIG.md) · [Deployment Guide](docs/DEPLOYMENT.md) · [Power BI Setup](powerbi/POWER_BI_SETUP.md)
 - [Test Report](reports/TEST_REPORT.md) · [Data Quality Report](reports/DATA_QUALITY_REPORT.md) · [Known Limitations](docs/KNOWN_LIMITATIONS.md)
 - [Contributing](docs/CONTRIBUTING.md) · [Interview Guide](docs/INTERVIEW_GUIDE.md)
 

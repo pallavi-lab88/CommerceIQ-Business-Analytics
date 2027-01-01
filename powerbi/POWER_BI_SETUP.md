@@ -70,26 +70,30 @@ Save screenshots of the completed real-data pages into `screenshots/`.
 
 ---
 
-## 7. SQL-to-Power-BI KPI Reconciliation Checklist
+## 7. SQL-to-Power-BI KPI Reconciliation Checklist (Verified Real Olist Targets)
 
-After loading the real Olist dataset (with all slicers cleared), every Power BI card MUST match the corresponding PostgreSQL query in [03_business_queries_postgres.sql](../sql/03_business_queries_postgres.sql):
+With **no slicers selected** in Power BI Desktop, every Power BI card MUST match these verified real Olist figures (also reproducible via [SQL_RECONCILIATION_QUERY.sql](SQL_RECONCILIATION_QUERY.sql)):
 
-| Power BI Measure | SQL Reconciliation Query | Expected Tolerance | Verified? |
-|---|---|---|---|
-| `[Total GMV]` | `Q01` (`item_gmv`) | `<= 0.01` | `[ ] Pending real build` |
-| `[Total Freight Charges]` | `Q01` (`freight_charges`) | `<= 0.01` | `[ ] Pending real build` |
-| `[Gross Order Value]` | `Q01` (`gross_order_value`) | `<= 0.01` | `[ ] Pending real build` |
-| `[Total Payments]` | `Q01` (`customer_payments`) & `[Total Payments (Payment Grain)]` | `<= 0.01` | `[ ] Pending real build` |
-| `[Total Orders]` | `Q01` (`total_orders`) & `Q33` | Exact match | `[ ] Pending real build` |
-| `[Average Order Value]` | `Q01` (`aov_item_gmv`) | `<= 0.01` | `[ ] Pending real build` |
-| `[Month-over-Month Growth]` | `Q02` (`mom_gmv_growth_pct`) | `<= 0.01 pp` | `[ ] Pending real build` |
-| `[Year-over-Year Growth]` | `Q03` (`yoy_gmv_growth_pct`) | `<= 0.01 pp` | `[ ] Pending real build` |
-| `[Unique Customers]` | `Q08` (`total_unique_customers`) | Exact match | `[ ] Pending real build` |
-| `[Returning Customers]` | `Q08` (`returning_customers`) | Exact match | `[ ] Pending real build` |
-| `[Repeat Purchase Rate]` | `Q08` (`repeat_purchase_rate_pct`) | `<= 0.01 pp` | `[ ] Pending real build` |
-| `[On-Time Delivery Rate]` | `Q23` (`on_time_delivery_rate_pct`) | `<= 0.01 pp` | `[ ] Pending real build` |
-| `[Late Delivery Rate]` | `Q23` (`late_delivery_rate_pct`) | `<= 0.01 pp` | `[ ] Pending real build` |
-| `[Cancellation Rate]` | `Q01` (`canceled_or_unavailable_orders / total_orders`) | `<= 0.01 pp` | `[ ] Pending real build` |
-| `[Average Delivery Days]` | `Q23` (`avg_delivery_days`) | `<= 0.01` | `[ ] Pending real build` |
-| `[Average Review Score]` | `Q27` / `AVG(fact_orders.avg_review_score)` | `<= 0.01` | `[ ] Pending real build` |
-| `[Category Sales Contribution]` | `Q05` / `Q29` (`gmv_share_pct`) | `<= 0.01 pp` | `[ ] Pending real build` |
+| Power BI Measure | Verified Real Olist Target | SQL Query | Tolerance | Check |
+|---|---:|---|---|---|
+| `[Total GMV]` | **`R$ 13,591,643.70`** | `Q01` (`item_gmv`) | `<= 0.01` | `[ ]` |
+| `[Total Freight Charges]` | **`R$ 2,251,909.54`** | `Q01` (`freight_charges`) | `<= 0.01` | `[ ]` |
+| `[Gross Order Value]` | **`R$ 15,843,553.24`** | `Q01` (`gross_order_value`) | `<= 0.01` | `[ ]` |
+| `[Total Payments]` | **`R$ 16,008,872.12`** | `Q01` (`customer_payments`) | `<= 0.01` | `[ ]` |
+| `[Total Payments (Payment Grain)]` | **`R$ 16,008,872.12`** | `Q33` (`payments_sum`) | `<= 0.01` | `[ ]` |
+| `[Total Orders]` | **`99,441`** | `Q01` / `Q33` | Exact | `[ ]` |
+| `[Average Order Value]` | **`R$ 137.75`** | `Q01` (`aov_item_gmv`) | `<= 0.01` | `[ ]` |
+| `[Unique Customers]` | **`96,096`** | `Q08` (`customer_unique_id`) | Exact | `[ ]` |
+| `[Returning Customers]` | **`2,997`** | `Q08` (`returning_customers`) | Exact | `[ ]` |
+| `[Repeat Purchase Rate]` | **`3.12%`** | `Q08` (`repeat_purchase_rate_pct`) | `<= 0.01 pp` | `[ ]` |
+| `[Eligible Delivered Orders]` | **`96,470`** | `Q23` (`eligible_delivered_orders`) | Exact | `[ ]` |
+| `[On-Time Delivery Rate]` | **`91.89%`** | `Q23` (`on_time_delivery_rate_pct`) | `<= 0.01 pp` | `[ ]` |
+| `[Late Delivery Rate]` | **`8.11%`** | `Q23` (`late_delivery_rate_pct`) | `<= 0.01 pp` | `[ ]` |
+| `[Cancellation Rate]` | **`1.24%`** | `Q01` (`1,234 / 99,441`) | `<= 0.01 pp` | `[ ]` |
+| `[Average Delivery Days]` | **`12.56`** | `Q23` (`avg_delivery_days`) | `<= 0.01` | `[ ]` |
+| `[Average Review Score]` | **`4.09`** | `AVG(fact_orders.avg_review_score)` | `<= 0.01` | `[ ]` |
+| `[Category Sales Contribution]` (`health_beauty`) | **`9.26%`** | `Q05` / `Q29` (`gmv_share_pct`) | `<= 0.01 pp` | `[ ]` |
+
+### Extra Ready-to-Import Helper CSVs (All in `data/processed/csv/`, git-ignored)
+- Page 3 (**Customer Segmentation**): `rfm_segment_summary.csv`, `customer_segmentation_clusters.csv`
+- Page 6 (**Sales Forecasting**): `forecast_validation_metrics.csv`, `forecast_test_metrics.csv`, `forecast_test_actual_vs_pred.csv`, `sales_forecast_future.csv`

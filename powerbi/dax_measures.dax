@@ -1,0 +1,340 @@
+/*
+===============================================================================
+CommerceIQ – Reusable DAX Measures Library
+-------------------------------------------------------------------------------
+Target Table: Create a dedicated empty measure table named `_Measures`.
+Financial Disclaimer:
+  - Item GMV        = SUM(FactOrders[items_total])     (excludes freight)
+  - Freight Charges = SUM(FactOrders[freight_total])
+  - Gross Value     = Item GMV + Freight Charges
+  - Total Payments  = SUM(FactOrders[payment_total])
+  GMV is NOT company profit or net revenue. Olist lacks COGS, commissions,
+  refunds, marketing spend, and operating expenses.
+
+Grain & Identity Rules:
+  - Order-level measures evaluate FactOrders (1 row per order_id).
+  - Customer retention & uniqueness ALWAYS use customer_unique_id.
+  - Logistics SLA measures evaluate ONLY eligible delivered orders.
+===============================================================================
+*/
+
+// -----------------------------------------------------------------------------
+// 1. SALES & FINANCIAL MEASURES (SQL parity: Q01–Q07)
+// -----------------------------------------------------------------------------
+
+// [1] Total GMV (Item GMV, excluding freight)
+// Format: "R$" #,##0.00
+Total GMV =
+SUM ( FactOrders[items_total] )
+
+// Supporting: Total Freight Charges
+// Format: "R$" #,##0.00
+Total Freight Charges =
+SUM ( FactOrders[freight_total] )
+
+// Supporting: Gross Order Value (Items + Freight)
+// Format: "R$" #,##0.00
+Gross Order Value =
+[Total GMV] + [Total Freight Charges]
+
+// Supporting: Item-Grain GMV (used when slicing by Product Category or Seller)
+// Format: "R$" #,##0.00
+Item GMV (Item Grain) =
+SUM ( FactOrderItems[price] )
+
+// [2] Total Orders
+// Format: #,##0
+Total Orders =
+DISTINCTCOUNT ( FactOrders[order_id] )
+
+// Supporting: Orders with positive item value (AOV denominator matching SQL Q01)
+// Format: #,##0
+Orders With Items =
+CALCULATE (
+    DISTINCTCOUNT ( FactOrders[order_id] ),
+    FactOrders[items_total] > 0
+)
+
+// [4] Average Order Value (Item GMV AOV)
+// Format: "R$" #,##0.00
+Average Order Value =
+DIVIDE ( [Total GMV], [Orders With Items] )
+
+// Supporting: Gross AOV (including freight)
+// Format: "R$" #,##0.00
+Average Order Value (Gross) =
+DIVIDE ( [Gross Order Value], [Orders With Items] )
+
+// [5] Total Payments (Order-grain pre-aggregated payments; matches FactPayments)
+// Format: "R$" #,##0.00
+Total Payments =
+SUM ( FactOrders[payment_total] )
+
+// Reconciliation check measure: Payment-grain sum (must equal [Total Payments])
+// Format: "R$" #,##0.00
+Total Payments (Payment Grain) =
+SUM ( FactPayments[payment_value] )
+
+// Supporting: Difference between customer payments and gross order value
+// Format: "R$" #,##0.00
+Payment vs Gross Diff =
+[Total Payments] - [Gross Order Value]
+
+// -----------------------------------------------------------------------------
+// 2. TIME INTELLIGENCE MEASURES (SQL parity: Q02–Q03)
+// Requires DimDate marked as official Date Table on DimDate[full_date].
+// -----------------------------------------------------------------------------
+
+// Supporting: Previous Month GMV (BLANK if prior consecutive month missing)
+// Format: "R$" #,##0.00
+Prior Month GMV =
+VAR PrevPeriodGMV =
+    CALCULATE (
+        [Total GMV],
+        DATEADD ( DimDate[full_date], -1, MONTH )
+    )
+RETURN
+    IF ( ISBLANK ( PrevPeriodGMV ) || PrevPeriodGMV = 0, BLANK (), PrevPeriodGMV )
+
+// [6] Month-over-Month Growth (%)
+// Format: 0.00%
+Month-over-Month Growth =
+VAR CurrGMV = [Total GMV]
+VAR PrevGMV = [Prior Month GMV]
+RETURN
+    IF (
+        ISBLANK ( PrevGMV ) || PrevGMV = 0,
+        BLANK (),
+        DIVIDE ( CurrGMV - PrevGMV, PrevGMV )
+    )
+
+// Supporting: Prior Year Same Period GMV (BLANK if exact prior year unavailable)
+// Format: "R$" #,##0.00
+Prior Year GMV =
+VAR PrevYrGMV =
+    CALCULATE (
+        [Total GMV],
+        SAMEPERIODLASTYEAR ( DimDate[full_date] )
+    )
+RETURN
+    IF ( ISBLANK ( PrevYrGMV ) || PrevYrGMV = 0, BLANK (), PrevYrGMV )
+
+// [7] Year-over-Year Growth (%)
+// Format: 0.00%
+Year-over-Year Growth =
+VAR CurrGMV = [Total GMV]
+VAR PrevYrGMV = [Prior Year GMV]
+RETURN
+    IF (
+        ISBLANK ( PrevYrGMV ) || PrevYrGMV = 0,
+        BLANK (),
+        DIVIDE ( CurrGMV - PrevYrGMV, PrevYrGMV )
+    )
+
+// -----------------------------------------------------------------------------
+// 3. CUSTOMER & RETENTION MEASURES (SQL parity: Q08–Q12, Q16–Q17)
+// ALWAYS uses person-level customer_unique_id (NEVER customer_id).
+// -----------------------------------------------------------------------------
+
+// [3] Unique Customers
+// Format: #,##0
+Unique Customers =
+DISTINCTCOUNT ( FactOrders[customer_unique_id] )
+
+// [8] Returning Customers (2+ orders within current filter context)
+// Format: #,##0
+Returning Customers =
+COUNTROWS (
+    FILTER (
+        VALUES ( FactOrders[customer_unique_id] ),
+        CALCULATE ( DISTINCTCOUNT ( FactOrders[order_id] ) ) >= 2
+    )
+)
+
+// Supporting: New Customers (first observed order falls inside active period)
+// Format: #,##0
+New Customers =
+CALCULATE (
+    DISTINCTCOUNT ( FactOrders[customer_unique_id] ),
+    FactOrders[customer_order_seq] = 1
+)
+
+// [9] Repeat Purchase Rate (%)
+// Format: 0.00%
+Repeat Purchase Rate =
+DIVIDE ( [Returning Customers], [Unique Customers] )
+
+// Supporting: Observable-Only Cohort Retention % (BLANK for future unobservable months)
+// Usage: Rows = FactOrders[cohort_year_month], Columns = Months Since Acquisition table
+// Format: 0.00%
+Cohort Retention % =
+VAR SelectedCohortMonth =
+    SELECTEDVALUE ( FactOrders[cohort_year_month] )
+VAR SelectedOffset =
+    SELECTEDVALUE ( CohortOffsets[month_offset] )
+VAR MaxObservedDate =
+    CALCULATE ( MAX ( FactOrders[order_purchase_timestamp] ), ALL ( FactOrders ) )
+VAR CohortDate =
+    IF (
+        NOT ISBLANK ( SelectedCohortMonth ),
+        DATE ( VALUE ( LEFT ( SelectedCohortMonth, 4 ) ), VALUE ( RIGHT ( SelectedCohortMonth, 2 ) ), 1 )
+    )
+VAR TargetMonthStart =
+    IF ( NOT ISBLANK ( CohortDate ), EDATE ( CohortDate, SelectedOffset ) )
+VAR TargetYearMonth =
+    IF ( NOT ISBLANK ( TargetMonthStart ), FORMAT ( TargetMonthStart, "yyyy-MM" ) )
+VAR IsObservable =
+    NOT ISBLANK ( TargetMonthStart )
+        && TargetMonthStart <= DATE ( YEAR ( MaxObservedDate ), MONTH ( MaxObservedDate ), 1 )
+VAR CohortSize =
+    CALCULATE (
+        DISTINCTCOUNT ( FactOrders[customer_unique_id] ),
+        ALL ( DimDate ),
+        FactOrders[cohort_year_month] = SelectedCohortMonth,
+        FactOrders[customer_order_seq] = 1
+    )
+VAR ActiveInOffset =
+    CALCULATE (
+        DISTINCTCOUNT ( FactOrders[customer_unique_id] ),
+        ALL ( DimDate ),
+        FactOrders[cohort_year_month] = SelectedCohortMonth,
+        FactOrders[purchase_year_month] = TargetYearMonth
+    )
+RETURN
+    IF (
+        IsObservable && CohortSize > 0,
+        DIVIDE ( COALESCE ( ActiveInOffset, 0 ), CohortSize ),
+        BLANK ()
+    )
+
+// -----------------------------------------------------------------------------
+// 4. LOGISTICS & SATISFACTION MEASURES (SQL parity: Q23–Q28)
+// Undelivered orders are NEVER classified as late delivered orders.
+// -----------------------------------------------------------------------------
+
+// Supporting: Eligible Delivered Orders (SLA Denominator)
+// Format: #,##0
+Eligible Delivered Orders =
+CALCULATE (
+    DISTINCTCOUNT ( FactOrders[order_id] ),
+    FactOrders[is_delivered] = TRUE (),
+    NOT ISBLANK ( FactOrders[order_delivered_customer_date] ),
+    NOT ISBLANK ( FactOrders[order_estimated_delivery_date] )
+)
+
+// [10] On-Time Delivery Rate (%)
+// Format: 0.00%
+On-Time Delivery Rate =
+VAR OnTimeOrders =
+    CALCULATE (
+        DISTINCTCOUNT ( FactOrders[order_id] ),
+        FactOrders[is_delivered] = TRUE (),
+        FactOrders[is_delivered_late] = FALSE ()
+    )
+RETURN
+    DIVIDE ( OnTimeOrders, [Eligible Delivered Orders] )
+
+// [11] Late Delivery Rate (%)
+// Format: 0.00%
+Late Delivery Rate =
+VAR LateOrders =
+    CALCULATE (
+        DISTINCTCOUNT ( FactOrders[order_id] ),
+        FactOrders[is_delivered] = TRUE (),
+        FactOrders[is_delivered_late] = TRUE ()
+    )
+RETURN
+    DIVIDE ( LateOrders, [Eligible Delivered Orders] )
+
+// [12] Cancellation Rate (% canceled + unavailable out of Total Orders)
+// Format: 0.00%
+Cancellation Rate =
+VAR LostOrders =
+    CALCULATE (
+        DISTINCTCOUNT ( FactOrders[order_id] ),
+        FactOrders[is_canceled] = TRUE ()
+    )
+RETURN
+    DIVIDE ( LostOrders, [Total Orders] )
+
+// [13] Average Delivery Days (eligible delivered orders only)
+// Format: 0.00
+Average Delivery Days =
+CALCULATE (
+    AVERAGE ( FactOrders[delivery_days] ),
+    FactOrders[is_delivered] = TRUE (),
+    NOT ISBLANK ( FactOrders[delivery_days] )
+)
+
+// Supporting: Average Delay Days (late delivered orders only)
+// Format: 0.00
+Average Delay Days (Late Only) =
+CALCULATE (
+    AVERAGE ( FactOrders[delivery_delay_days] ),
+    FactOrders[is_delivered] = TRUE (),
+    FactOrders[is_delivered_late] = TRUE ()
+)
+
+// [14] Average Review Score (order-grain, prevents multi-item duplication)
+// Format: 0.00
+Average Review Score =
+AVERAGE ( FactOrders[avg_review_score] )
+
+// -----------------------------------------------------------------------------
+// 5. PRODUCT & SELLER MEASURES (SQL parity: Q18–Q22, Q29–Q32)
+// -----------------------------------------------------------------------------
+
+// [15] Category Sales Contribution (%)
+// Format: 0.00%
+Category Sales Contribution =
+DIVIDE (
+    [Item GMV (Item Grain)],
+    CALCULATE (
+        [Item GMV (Item Grain)],
+        ALL ( DimProduct[category_name_en] )
+    )
+)
+
+// Supporting: Total Items Sold
+// Format: #,##0
+Total Items Sold =
+COUNTROWS ( FactOrderItems )
+
+// Supporting: Average Selling Price (ASP)
+// Format: "R$" #,##0.00
+Average Selling Price =
+DIVIDE ( [Item GMV (Item Grain)], [Total Items Sold] )
+
+// Supporting: Freight-to-GMV Ratio (%)
+// Format: 0.00%
+Freight to GMV % =
+DIVIDE ( SUM ( FactOrderItems[freight_value] ), [Item GMV (Item Grain)] )
+
+// Supporting: Seller Order Count (distinct order_id from item grain, no fan-out)
+// Format: #,##0
+Seller Orders =
+DISTINCTCOUNT ( FactOrderItems[order_id] )
+
+// Supporting: Seller Average Review Score (bridges single-direction DimSeller -> FactOrderItems -> FactOrders)
+// Format: 0.00
+Seller Avg Review Score =
+CALCULATE (
+    AVERAGE ( FactOrders[avg_review_score] ),
+    TREATAS ( VALUES ( FactOrderItems[order_id] ), FactOrders[order_id] )
+)
+
+// Supporting: Seller On-Time Delivery Rate (bridges single-direction model safely)
+// Format: 0.00%
+Seller On-Time Delivery Rate =
+CALCULATE (
+    [On-Time Delivery Rate],
+    TREATAS ( VALUES ( FactOrderItems[order_id] ), FactOrders[order_id] )
+)
+
+// Supporting: Seller Cancellation Rate (bridges single-direction model safely)
+// Format: 0.00%
+Seller Cancellation Rate =
+CALCULATE (
+    [Cancellation Rate],
+    TREATAS ( VALUES ( FactOrderItems[order_id] ), FactOrders[order_id] )
+)

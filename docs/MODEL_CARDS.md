@@ -1,6 +1,9 @@
 # CommerceIQ – Model Cards & Automated BI Documentation
 
-> **Evaluation Status:** Real Olist dataset model scores and charts are **PENDING** until Python 3.11 is installed locally and the 9 Olist CSV files are processed into `data/processed/` or PostgreSQL. No accuracy, RMSE, silhouette, or AUC numbers are fabricated here.
+> **Evaluation Status:** Verified real Olist evaluation metrics were generated on `2027-01-01` (`data/processed/`, `99,441` orders). Key findings:
+> - **Sales Forecasting (`W-MON`, Train `63` / Val `14` / Test `14`):** `naive_baseline` won validation MAE (`19,832.79`, WAPE `8.50%`), while `hist_gradient_boosting` achieved lowest held-out test MAE (`33,341.48`, WAPE `16.61%`, R² `0.1653`).
+> - **K-Means Segmentation (`94,990` unique buyers):** `k=2` achieved highest silhouette (`0.701`), cleanly separating single-order (`96.96%`) vs. repeat buyers (`3.04%`); ARI vs. rule-based RFM = `0.012`.
+> - **Delivery Delay Prediction (`order_approved_at`, `96,456` orders):** `logistic_regression` won validation F1 (`0.1960`, ROC-AUC `0.7692`); on test (`6.61%` late), `hist_gradient_boosting` achieved F1 `0.1982` / ROC-AUC `0.7023` vs. `logistic_regression` F1 `0.1790` / recall `0.8568` (both beat majority baseline F1 `0.0`).
 
 ---
 

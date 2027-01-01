@@ -1,0 +1,155 @@
+{
+  "status": "COMPLETED",
+  "prediction_time": "order_approved_at (payment approval; pre-dispatch)",
+  "target_definition": "order_delivered_customer_date > order_estimated_delivery_date",
+  "feature_columns": [
+    "approval_lag_hours",
+    "estimated_delivery_days_at_approval",
+    "purchase_month",
+    "purchase_dayofweek",
+    "is_weekend",
+    "items_count",
+    "unique_products_count",
+    "unique_sellers_count",
+    "items_total",
+    "freight_total",
+    "freight_to_item_ratio",
+    "total_weight_g",
+    "total_volume_cm3",
+    "max_shipping_limit_days",
+    "same_state_seller_customer",
+    "customer_state",
+    "primary_payment_type"
+  ],
+  "excluded_leaky_columns": [
+    "avg_review_score",
+    "delivery_days",
+    "delivery_delay_days",
+    "is_delivered_late",
+    "latest_review_score",
+    "order_delivered_carrier_date",
+    "order_delivered_customer_date",
+    "order_status",
+    "review_count",
+    "review_score"
+  ],
+  "split_sizes": {
+    "train": 67519,
+    "validation": 14468,
+    "test": 14469
+  },
+  "positive_counts": {
+    "train": 6096,
+    "validation": 773,
+    "test": 957
+  },
+  "selected_model": "logistic_regression",
+  "selection_criterion": "Highest validation F1-score (tie-break: ROC-AUC); baseline eligible",
+  "beats_baseline_on_val_f1": true,
+  "validation_metrics": [
+    {
+      "model_name": "majority_class_baseline",
+      "split": "validation",
+      "n_obs": 14468,
+      "positive_rate_pct": 5.34,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.0534,
+      "confusion_matrix": {
+        "tn": 13695,
+        "fp": 0,
+        "fn": 773,
+        "tp": 0
+      }
+    },
+    {
+      "model_name": "logistic_regression",
+      "split": "validation",
+      "n_obs": 14468,
+      "positive_rate_pct": 5.34,
+      "precision": 0.1137,
+      "recall": 0.7102,
+      "f1_score": 0.196,
+      "roc_auc": 0.7692,
+      "pr_auc": 0.1535,
+      "confusion_matrix": {
+        "tn": 9415,
+        "fp": 4280,
+        "fn": 224,
+        "tp": 549
+      }
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "split": "validation",
+      "n_obs": 14468,
+      "positive_rate_pct": 5.34,
+      "precision": 0.1306,
+      "recall": 0.2445,
+      "f1_score": 0.1703,
+      "roc_auc": 0.6883,
+      "pr_auc": 0.126,
+      "confusion_matrix": {
+        "tn": 12437,
+        "fp": 1258,
+        "fn": 584,
+        "tp": 189
+      }
+    }
+  ],
+  "test_metrics": [
+    {
+      "model_name": "majority_class_baseline",
+      "split": "test",
+      "n_obs": 14469,
+      "positive_rate_pct": 6.61,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.0661,
+      "confusion_matrix": {
+        "tn": 13512,
+        "fp": 0,
+        "fn": 957,
+        "tp": 0
+      }
+    },
+    {
+      "model_name": "logistic_regression",
+      "split": "test",
+      "n_obs": 14469,
+      "positive_rate_pct": 6.61,
+      "precision": 0.0999,
+      "recall": 0.8568,
+      "f1_score": 0.179,
+      "roc_auc": 0.6779,
+      "pr_auc": 0.1162,
+      "confusion_matrix": {
+        "tn": 6127,
+        "fp": 7385,
+        "fn": 137,
+        "tp": 820
+      }
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "split": "test",
+      "n_obs": 14469,
+      "positive_rate_pct": 6.61,
+      "precision": 0.1561,
+      "recall": 0.2717,
+      "f1_score": 0.1982,
+      "roc_auc": 0.7023,
+      "pr_auc": 0.1247,
+      "confusion_matrix": {
+        "tn": 12106,
+        "fp": 1406,
+        "fn": 697,
+        "tp": 260
+      }
+    }
+  ]
+}

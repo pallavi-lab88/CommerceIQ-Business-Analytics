@@ -1,0 +1,101 @@
+{
+  "status": "COMPLETED",
+  "n_customers": 94990,
+  "rfm_reference_date": "2018-09-04",
+  "features_used": [
+    "recency_days",
+    "log1p(frequency)",
+    "log1p(monetary_item_gmv)"
+  ],
+  "selected_k": 2,
+  "best_silhouette_score": 0.701,
+  "quality_interpretation": "Strong cluster separation (silhouette=0.701).",
+  "adjusted_rand_index_vs_rule_rfm": 0.012,
+  "k_evaluation": [
+    {
+      "k": 2,
+      "unique_clusters_found": 2,
+      "silhouette_score": 0.701,
+      "silhouette_sampled": true,
+      "inertia": 194019.5
+    },
+    {
+      "k": 3,
+      "unique_clusters_found": 3,
+      "silhouette_score": 0.3578,
+      "silhouette_sampled": true,
+      "inertia": 129040.77
+    },
+    {
+      "k": 4,
+      "unique_clusters_found": 4,
+      "silhouette_score": 0.3623,
+      "silhouette_sampled": true,
+      "inertia": 88399.24
+    },
+    {
+      "k": 5,
+      "unique_clusters_found": 5,
+      "silhouette_score": 0.3438,
+      "silhouette_sampled": true,
+      "inertia": 72492.47
+    },
+    {
+      "k": 6,
+      "unique_clusters_found": 6,
+      "silhouette_score": 0.3434,
+      "silhouette_sampled": true,
+      "inertia": 61332.57
+    }
+  ],
+  "cluster_summary": [
+    {
+      "cluster_id": 0,
+      "customer_count": 92102,
+      "median_recency_days": 225.0,
+      "mean_recency_days": 243.98,
+      "median_frequency": 1.0,
+      "mean_frequency": 1.0,
+      "median_monetary_gmv": 87.0,
+      "mean_monetary_gmv": 138.37,
+      "total_monetary_gmv": 12743904.32,
+      "customer_share_pct": 96.96,
+      "gmv_share_pct": 94.44,
+      "cluster_profile": "Less Recent, Single/Low-Frequency, Lower-Spend"
+    },
+    {
+      "cluster_id": 1,
+      "customer_count": 2888,
+      "median_recency_days": 206.0,
+      "mean_recency_days": 226.5,
+      "median_frequency": 2.0,
+      "mean_frequency": 2.11,
+      "median_monetary_gmv": 181.94,
+      "mean_monetary_gmv": 259.87,
+      "total_monetary_gmv": 750496.42,
+      "customer_share_pct": 3.04,
+      "gmv_share_pct": 5.56,
+      "cluster_profile": "Recent, Higher-Frequency, Higher-Spend"
+    }
+  ],
+  "crosstab_vs_rule_rfm": [
+    {
+      "cluster_id": 0,
+      "At Risk": 29309,
+      "Champions": 0,
+      "Hibernating Customers": 25977,
+      "Loyal Customers": 0,
+      "New Customers": 22093,
+      "Potential Loyalists": 14723
+    },
+    {
+      "cluster_id": 1,
+      "At Risk": 1154,
+      "Champions": 960,
+      "Hibernating Customers": 455,
+      "Loyal Customers": 45,
+      "New Customers": 0,
+      "Potential Loyalists": 274
+    }
+  ]
+}

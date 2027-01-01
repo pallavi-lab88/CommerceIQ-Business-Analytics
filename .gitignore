@@ -27,9 +27,11 @@ kaggle.json
 # Data files (real Olist dataset is downloaded locally, never committed)
 data/raw/*.csv
 data/raw/*.zip
+data/processed/**/*.csv
 data/processed/*.csv
 data/processed/*.parquet
 data/processed/*.feather
+data/processed/*.db
 # Allow clearly labeled small sample/documentation files if added later
 !data/sample/.gitkeep
 

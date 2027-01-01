@@ -1,0 +1,294 @@
+{
+  "status": "COMPLETED",
+  "freq": "W-MON",
+  "horizon": 8,
+  "seasonal_period": 52,
+  "use_seasonality_features": true,
+  "feature_columns": [
+    "lag_1",
+    "lag_2",
+    "lag_4",
+    "roll_mean_4",
+    "roll_std_4",
+    "roll_mean_8",
+    "roll_std_8",
+    "month",
+    "quarter",
+    "week_of_year",
+    "sin_annual",
+    "cos_annual"
+  ],
+  "split_sizes": {
+    "train": 63,
+    "validation": 14,
+    "test": 14
+  },
+  "timeseries_diagnostics": {
+    "freq": "W-MON",
+    "exclude_canceled": true,
+    "observed_periods_before_fill": 93,
+    "missing_periods_filled_with_zero": 13,
+    "final_periods_count": 99,
+    "trimmed_leading_periods_count": 5,
+    "trimmed_trailing_periods_count": 2,
+    "trimmed_leading_sample": [
+      "2016-08-29",
+      "2016-09-05",
+      "2016-09-12",
+      "2016-09-19",
+      "2016-09-26"
+    ],
+    "trimmed_trailing_sample": [
+      "2018-09-03",
+      "2018-08-27"
+    ],
+    "start_date": "2016-10-03",
+    "end_date": "2018-08-20"
+  },
+  "selected_model": "naive_baseline",
+  "selection_criterion": "Lowest validation MAE (strictly chronological; baseline eligible)",
+  "validation_metrics": [
+    {
+      "model_name": "naive_baseline",
+      "split": "validation",
+      "n_obs": 14,
+      "mae": 19832.79,
+      "rmse": 25034.37,
+      "wape_pct": 8.5,
+      "r2": -0.0301,
+      "r2_interpretation": "Negative R\u00b2 (-0.030): performs worse than predicting the constant split mean."
+    },
+    {
+      "model_name": "seasonal_naive_baseline",
+      "split": "validation",
+      "n_obs": 14,
+      "mae": 149474.94,
+      "rmse": 150758.4,
+      "wape_pct": 64.04,
+      "r2": -36.3584,
+      "r2_interpretation": "Negative R\u00b2 (-36.358): performs worse than predicting the constant split mean."
+    },
+    {
+      "model_name": "random_forest",
+      "split": "validation",
+      "n_obs": 14,
+      "mae": 32097.23,
+      "rmse": 38357.2,
+      "wape_pct": 13.75,
+      "r2": -1.4184,
+      "r2_interpretation": "Negative R\u00b2 (-1.418): performs worse than predicting the constant split mean."
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "split": "validation",
+      "n_obs": 14,
+      "mae": 26053.84,
+      "rmse": 32885.67,
+      "wape_pct": 11.16,
+      "r2": -0.7776,
+      "r2_interpretation": "Negative R\u00b2 (-0.778): performs worse than predicting the constant split mean."
+    }
+  ],
+  "test_metrics": [
+    {
+      "model_name": "naive_baseline",
+      "split": "test",
+      "n_obs": 14,
+      "mae": 39009.8,
+      "rmse": 54181.4,
+      "wape_pct": 19.44,
+      "r2": -0.3711,
+      "r2_interpretation": "Negative R\u00b2 (-0.371): performs worse than predicting the constant split mean."
+    },
+    {
+      "model_name": "seasonal_naive_baseline",
+      "split": "test",
+      "n_obs": 14,
+      "mae": 89914.11,
+      "rmse": 99594.42,
+      "wape_pct": 44.8,
+      "r2": -3.6327,
+      "r2_interpretation": "Negative R\u00b2 (-3.633): performs worse than predicting the constant split mean."
+    },
+    {
+      "model_name": "random_forest",
+      "split": "test",
+      "n_obs": 14,
+      "mae": 34953.2,
+      "rmse": 43637.93,
+      "wape_pct": 17.42,
+      "r2": 0.1106,
+      "r2_interpretation": "Low explanatory power (R\u00b2=0.111); variance is largely unexplained."
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "split": "test",
+      "n_obs": 14,
+      "mae": 33341.48,
+      "rmse": 42276.09,
+      "wape_pct": 16.61,
+      "r2": 0.1653,
+      "r2_interpretation": "Low explanatory power (R\u00b2=0.165); variance is largely unexplained."
+    }
+  ],
+  "time_series_cv": {
+    "random_forest": {
+      "n_folds": 4,
+      "cv_mae_mean": 42094.31,
+      "cv_rmse_mean": 52791.62
+    },
+    "hist_gradient_boosting": {
+      "n_folds": 4,
+      "cv_mae_mean": 36161.79,
+      "cv_rmse_mean": 45829.3
+    }
+  },
+  "residual_std_validation": 25650.71,
+  "uncertainty_method": "Empirical residual normal approximation scaled by sqrt(horizon_step), clipped at 0. Assumes validation residual variance approximates near-term forecast error.",
+  "test_actual_vs_predicted": [
+    {
+      "period_start": "2018-05-21",
+      "item_gmv": 133584.72,
+      "predicted_item_gmv": 258678.17
+    },
+    {
+      "period_start": "2018-05-28",
+      "item_gmv": 182627.03,
+      "predicted_item_gmv": 133584.72
+    },
+    {
+      "period_start": "2018-06-04",
+      "item_gmv": 204051.29,
+      "predicted_item_gmv": 182627.03
+    },
+    {
+      "period_start": "2018-06-11",
+      "item_gmv": 220123.04,
+      "predicted_item_gmv": 204051.29
+    },
+    {
+      "period_start": "2018-06-18",
+      "item_gmv": 191924.88,
+      "predicted_item_gmv": 220123.04
+    },
+    {
+      "period_start": "2018-06-25",
+      "item_gmv": 185508.59,
+      "predicted_item_gmv": 191924.88
+    },
+    {
+      "period_start": "2018-07-02",
+      "item_gmv": 155387.68,
+      "predicted_item_gmv": 185508.59
+    },
+    {
+      "period_start": "2018-07-09",
+      "item_gmv": 156090.8,
+      "predicted_item_gmv": 155387.68
+    },
+    {
+      "period_start": "2018-07-16",
+      "item_gmv": 219433.63,
+      "predicted_item_gmv": 156090.8
+    },
+    {
+      "period_start": "2018-07-23",
+      "item_gmv": 239833.13,
+      "predicted_item_gmv": 219433.63
+    },
+    {
+      "period_start": "2018-07-30",
+      "item_gmv": 274389.78,
+      "predicted_item_gmv": 239833.13
+    },
+    {
+      "period_start": "2018-08-06",
+      "item_gmv": 275772.04,
+      "predicted_item_gmv": 274389.78
+    },
+    {
+      "period_start": "2018-08-13",
+      "item_gmv": 244675.59,
+      "predicted_item_gmv": 275772.04
+    },
+    {
+      "period_start": "2018-08-20",
+      "item_gmv": 126386.39,
+      "predicted_item_gmv": 244675.59
+    }
+  ],
+  "future_forecast": [
+    {
+      "period_start": "2018-08-27",
+      "horizon_step": 1,
+      "forecast_item_gmv": 126386.39,
+      "lower_80": 93512.44,
+      "upper_80": 159260.34,
+      "lower_95": 76110.99,
+      "upper_95": 176661.79
+    },
+    {
+      "period_start": "2018-09-03",
+      "horizon_step": 2,
+      "forecast_item_gmv": 126386.39,
+      "lower_80": 79895.6,
+      "upper_80": 172877.18,
+      "lower_95": 55286.24,
+      "upper_95": 197486.54
+    },
+    {
+      "period_start": "2018-09-10",
+      "horizon_step": 3,
+      "forecast_item_gmv": 126386.39,
+      "lower_80": 69447.03,
+      "upper_80": 183325.75,
+      "lower_95": 39306.85,
+      "upper_95": 213465.93
+    },
+    {
+      "period_start": "2018-09-17",
+      "horizon_step": 4,
+      "forecast_item_gmv": 126386.39,
+      "lower_80": 60638.48,
+      "upper_80": 192134.3,
+      "lower_95": 25835.59,
+      "upper_95": 226937.19
+    },
+    {
+      "period_start": "2018-09-24",
+      "horizon_step": 5,
+      "forecast_item_gmv": 126386.39,
+      "lower_80": 52877.99,
+      "upper_80": 199894.79,
+      "lower_95": 13967.18,
+      "upper_95": 238805.6
+    },
+    {
+      "period_start": "2018-10-01",
+      "horizon_step": 6,
+      "forecast_item_gmv": 126386.39,
+      "lower_80": 45861.98,
+      "upper_80": 206910.8,
+      "lower_95": 3237.32,
+      "upper_95": 249535.46
+    },
+    {
+      "period_start": "2018-10-08",
+      "horizon_step": 7,
+      "forecast_item_gmv": 126386.39,
+      "lower_80": 39410.08,
+      "upper_80": 213362.7,
+      "lower_95": 0.0,
+      "upper_95": 259402.59
+    },
+    {
+      "period_start": "2018-10-15",
+      "horizon_step": 8,
+      "forecast_item_gmv": 126386.39,
+      "lower_80": 33404.81,
+      "upper_80": 219367.97,
+      "lower_95": 0.0,
+      "upper_95": 268586.69
+    }
+  ]
+}

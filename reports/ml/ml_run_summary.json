@@ -1,0 +1,36 @@
+{
+  "generated_at_utc": "2027-01-01T16:49:11.508492+00:00",
+  "data_source": "OLIST_REAL",
+  "backend": "parquet",
+  "sales_forecasting": {
+    "status": "COMPLETED",
+    "selected_model": "naive_baseline",
+    "artifacts": {
+      "forecast_csv": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\sales_forecast_future.csv",
+      "chart_html": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\sales_forecast_chart.html",
+      "metrics_json": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\sales_forecast_metrics.json"
+    }
+  },
+  "customer_segmentation": {
+    "status": "COMPLETED",
+    "selected_k": 2,
+    "best_silhouette_score": 0.701,
+    "artifacts": {
+      "model_joblib": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\customer_segmentation_model.joblib",
+      "clusters_csv": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\customer_segmentation_clusters.csv",
+      "crosstab_csv": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\customer_segmentation_vs_rfm.csv",
+      "chart_html": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\customer_segmentation_chart.html",
+      "metrics_json": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\customer_segmentation_metrics.json"
+    }
+  },
+  "delivery_delay_prediction": {
+    "status": "COMPLETED",
+    "selected_model": "logistic_regression",
+    "beats_baseline_on_val_f1": true,
+    "artifacts": {
+      "model_joblib": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\delivery_delay_model.joblib",
+      "chart_html": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\delivery_delay_chart.html",
+      "metrics_json": "C:\\Users\\npall\\OneDrive\\Desktop\\CommerceIQ-Business-Analytics\\reports\\ml\\delivery_delay_metrics.json"
+    }
+  }
+}

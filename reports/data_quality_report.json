@@ -1,0 +1,479 @@
+{
+  "run_id": "688039e3e33c",
+  "generated_at_utc": "2027-01-01T16:47:24.947904+00:00",
+  "data_source": "OLIST_REAL",
+  "summary": {
+    "total_checks": 29,
+    "passed": 25,
+    "warnings": 4,
+    "failed": 0,
+    "reconciled": true
+  },
+  "reconciliation": {
+    "orders_count_clean": 99441,
+    "fact_orders_count": 99441,
+    "items_total_raw_grain": 13591643.7,
+    "items_total_fact_grain": 13591643.7,
+    "freight_total_raw_grain": 2251909.54,
+    "freight_total_fact_grain": 2251909.54,
+    "payment_total_raw_grain": 16008872.12,
+    "payment_total_fact_grain": 16008872.12,
+    "gross_order_value_fact": 15843553.24,
+    "payment_vs_gross_diff": 165318.88,
+    "is_reconciled": true
+  },
+  "unmatched_foreign_keys": {
+    "orders.customer_id -> customers.customer_id": 0,
+    "order_items.order_id -> orders.order_id": 0,
+    "order_items.product_id -> products.product_id": 0,
+    "order_items.seller_id -> sellers.seller_id": 0,
+    "order_payments.order_id -> orders.order_id": 0,
+    "order_reviews.order_id -> orders.order_id": 0,
+    "customers.zip_prefix -> geolocation.zip_prefix (soft)": 279,
+    "sellers.zip_prefix -> geolocation.zip_prefix (soft)": 7
+  },
+  "tables": {
+    "category_translation": {
+      "original_rows": 71,
+      "processed_rows": 71,
+      "total_excluded": 0,
+      "exact_duplicates_removed": 0,
+      "key_duplicates_removed": 0,
+      "missing_values_before": {},
+      "missing_values_after": {},
+      "invalid_records": {},
+      "excluded_reasons": {},
+      "cleaning_actions": [
+        "Normalized Portuguese and English category names to lowercase snake_case.",
+        "Removed exact and duplicate category key rows.",
+        "Filled missing English translations with normalized Portuguese name (if any)."
+      ]
+    },
+    "customers": {
+      "original_rows": 99441,
+      "processed_rows": 99441,
+      "total_excluded": 0,
+      "exact_duplicates_removed": 0,
+      "key_duplicates_removed": 0,
+      "missing_values_before": {},
+      "missing_values_after": {},
+      "invalid_records": {},
+      "excluded_reasons": {},
+      "cleaning_actions": [
+        "Trimmed and validated customer_id and customer_unique_id (preserved both for retention modeling).",
+        "Zero-padded customer_zip_code_prefix to 5-digit string.",
+        "Standardized customer_city (Title Case) and customer_state (UPPERCASE)."
+      ]
+    },
+    "sellers": {
+      "original_rows": 3095,
+      "processed_rows": 3095,
+      "total_excluded": 0,
+      "exact_duplicates_removed": 0,
+      "key_duplicates_removed": 0,
+      "missing_values_before": {},
+      "missing_values_after": {},
+      "invalid_records": {},
+      "excluded_reasons": {},
+      "cleaning_actions": [
+        "Trimmed and validated seller_id.",
+        "Zero-padded seller_zip_code_prefix to 5-digit string.",
+        "Standardized seller_city (Title Case) and seller_state (UPPERCASE)."
+      ]
+    },
+    "geolocation": {
+      "original_rows": 1000163,
+      "processed_rows": 19010,
+      "total_excluded": 981153,
+      "exact_duplicates_removed": 261831,
+      "key_duplicates_removed": 719289,
+      "missing_values_before": {},
+      "missing_values_after": {},
+      "invalid_records": {
+        "outside_brazil_bounding_box": 33
+      },
+      "excluded_reasons": {
+        "exact_duplicate_coordinate_row": 261831,
+        "outside_brazil_bounding_box": 33,
+        "collapsed_to_zip_prefix_median": 719289
+      },
+      "cleaning_actions": [
+        "Zero-padded geolocation_zip_code_prefix to 5-digit string.",
+        "Removed coordinates outside global [-90..90, -180..180] and Brazil bounding box.",
+        "Aggregated duplicate coordinates to 1 median (lat, lng) row per ZIP prefix to prevent join fan-out and minimize RAM usage."
+      ]
+    },
+    "products": {
+      "original_rows": 32951,
+      "processed_rows": 32951,
+      "total_excluded": 0,
+      "exact_duplicates_removed": 0,
+      "key_duplicates_removed": 0,
+      "missing_values_before": {
+        "product_category_name": 610,
+        "product_name_lenght": 610,
+        "product_description_lenght": 610,
+        "product_photos_qty": 610,
+        "product_weight_g": 2,
+        "product_length_cm": 2,
+        "product_height_cm": 2,
+        "product_width_cm": 2
+      },
+      "missing_values_after": {
+        "product_name_length": 610,
+        "product_description_length": 610,
+        "product_photos_qty": 610,
+        "product_weight_g": 2,
+        "product_length_cm": 2,
+        "product_height_cm": 2,
+        "product_width_cm": 2
+      },
+      "invalid_records": {
+        "missing_category_filled_unknown": 610,
+        "untranslated_category_name": 13
+      },
+      "excluded_reasons": {},
+      "cleaning_actions": [
+        "Fixed raw column typos: product_name_lenght -> product_name_length, product_description_lenght -> product_description_length.",
+        "Normalized category names to lowercase snake_case and filled missing with 'unknown'.",
+        "Mapped Portuguese category names to English using product_category_name_translation (with fallback & category_is_translated flag).",
+        "Coerced negative physical dimension/weight values to NULL rather than dropping valid products."
+      ]
+    },
+    "orders": {
+      "original_rows": 99441,
+      "processed_rows": 99441,
+      "total_excluded": 0,
+      "exact_duplicates_removed": 0,
+      "key_duplicates_removed": 0,
+      "missing_values_before": {
+        "order_approved_at": 160,
+        "order_delivered_carrier_date": 1783,
+        "order_delivered_customer_date": 2965
+      },
+      "missing_values_after": {
+        "order_approved_at": 160,
+        "order_delivered_carrier_date": 1783,
+        "order_delivered_customer_date": 2965,
+        "delivery_days": 2965,
+        "delivery_delay_days": 2965,
+        "is_delivered_late": 2965
+      },
+      "invalid_records": {
+        "delivered_order_missing_delivery_date": 8,
+        "carrier_before_purchase": 166,
+        "delivered_before_carrier": 23
+      },
+      "excluded_reasons": {},
+      "cleaning_actions": [
+        "Preserved 2957 non-delivered orders with legitimate NULL delivery dates.",
+        "Parsed 5 order timestamp columns safely with errors='coerce'.",
+        "Excluded only rows missing order_id, customer_id, or order_purchase_timestamp.",
+        "Flagged delivery timeline inversions via has_timeline_anomaly without dropping financial records.",
+        "Computed delivery_days, estimated_delivery_days, delivery_delay_days, and nullable boolean is_delivered_late."
+      ]
+    },
+    "order_items": {
+      "original_rows": 112650,
+      "processed_rows": 112650,
+      "total_excluded": 0,
+      "exact_duplicates_removed": 0,
+      "key_duplicates_removed": 0,
+      "missing_values_before": {},
+      "missing_values_after": {},
+      "invalid_records": {
+        "zero_freight_info_free_shipping": 383
+      },
+      "excluded_reasons": {},
+      "cleaning_actions": [
+        "Validated composite PK (order_id, order_item_id) and foreign keys product_id/seller_id.",
+        "Excluded rows with NULL or negative price or freight_value.",
+        "Preserved zero freight_value rows (valid free-shipping promotions) and logged count.",
+        "Added item_gross_value = price + freight_value."
+      ]
+    },
+    "order_payments": {
+      "original_rows": 103886,
+      "processed_rows": 103886,
+      "total_excluded": 0,
+      "exact_duplicates_removed": 0,
+      "key_duplicates_removed": 0,
+      "missing_values_before": {},
+      "missing_values_after": {},
+      "invalid_records": {
+        "zero_payment_value_info": 9
+      },
+      "excluded_reasons": {},
+      "cleaning_actions": [
+        "Validated composite PK (order_id, payment_sequential).",
+        "Normalized payment_type to lowercase; filled missing with 'not_defined'.",
+        "Excluded rows with NULL or negative payment_value; preserved zero-value voucher/free records as informational.",
+        "Coerced negative payment_installments to NULL."
+      ]
+    },
+    "order_reviews": {
+      "original_rows": 99224,
+      "processed_rows": 99224,
+      "total_excluded": 0,
+      "exact_duplicates_removed": 0,
+      "key_duplicates_removed": 0,
+      "missing_values_before": {
+        "review_comment_title": 87656,
+        "review_comment_message": 58247
+      },
+      "missing_values_after": {
+        "review_comment_title": 87658,
+        "review_comment_message": 58274
+      },
+      "invalid_records": {
+        "shared_review_id_across_orders_info": 1603
+      },
+      "excluded_reasons": {},
+      "cleaning_actions": [
+        "Used composite PK (review_id, order_id) to preserve valid reviews shared across multiple orders.",
+        "Kept latest record by review_answer_timestamp when duplicate (review_id, order_id) rows occurred.",
+        "Validated review_score within [1, 5] and added boolean has_comment flag."
+      ]
+    }
+  },
+  "quality_checks": [
+    {
+      "check_name": "pk_unique_not_null(product_category_name)",
+      "table_name": "category_translation",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(customer_id)",
+      "table_name": "customers",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(seller_id)",
+      "table_name": "sellers",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(geolocation_zip_code_prefix)",
+      "table_name": "geolocation",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(product_id)",
+      "table_name": "products",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(order_id)",
+      "table_name": "orders",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(order_id, order_item_id)",
+      "table_name": "order_items",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(order_id, payment_sequential)",
+      "table_name": "order_payments",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(review_id, order_id)",
+      "table_name": "order_reviews",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "pk_unique_not_null(order_id)",
+      "table_name": "fact_orders",
+      "status": "PASS",
+      "metric_value": "nulls=0, dups=0",
+      "threshold": "0 nulls, 0 dups",
+      "details": "Primary key columns must be non-null and unique."
+    },
+    {
+      "check_name": "non_negative_price",
+      "table_name": "order_items",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Item prices must be >= 0."
+    },
+    {
+      "check_name": "non_negative_freight",
+      "table_name": "order_items",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Freight values must be >= 0."
+    },
+    {
+      "check_name": "non_negative_payment",
+      "table_name": "order_payments",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Payment values must be >= 0."
+    },
+    {
+      "check_name": "review_score_domain_1_5",
+      "table_name": "order_reviews",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Review scores must be integers from 1 to 5."
+    },
+    {
+      "check_name": "allowed_order_statuses",
+      "table_name": "orders",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "All order_status values should belong to documented Olist statuses."
+    },
+    {
+      "check_name": "delivery_timeline_consistency",
+      "table_name": "orders",
+      "status": "WARN",
+      "metric_value": "189",
+      "threshold": "0 (flagged if > 0)",
+      "details": "Orders with reversed timestamps are preserved and flagged via has_timeline_anomaly."
+    },
+    {
+      "check_name": "delivered_orders_have_delivery_date",
+      "table_name": "orders",
+      "status": "WARN",
+      "metric_value": "8",
+      "threshold": "0",
+      "details": "Non-delivered orders legitimately allow NULL delivery dates; delivered ones are audited."
+    },
+    {
+      "check_name": "raw_fk_check: orders.customer_id -> customers.customer_id",
+      "table_name": "orders",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Orphan child rows detected before hard FK exclusion."
+    },
+    {
+      "check_name": "raw_fk_check: order_items.order_id -> orders.order_id",
+      "table_name": "order_items",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Orphan child rows detected before hard FK exclusion."
+    },
+    {
+      "check_name": "raw_fk_check: order_items.product_id -> products.product_id",
+      "table_name": "order_items",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Orphan child rows detected before hard FK exclusion."
+    },
+    {
+      "check_name": "raw_fk_check: order_items.seller_id -> sellers.seller_id",
+      "table_name": "order_items",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Orphan child rows detected before hard FK exclusion."
+    },
+    {
+      "check_name": "raw_fk_check: order_payments.order_id -> orders.order_id",
+      "table_name": "order_payments",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Orphan child rows detected before hard FK exclusion."
+    },
+    {
+      "check_name": "raw_fk_check: order_reviews.order_id -> orders.order_id",
+      "table_name": "order_reviews",
+      "status": "PASS",
+      "metric_value": "0",
+      "threshold": "0",
+      "details": "Orphan child rows detected before hard FK exclusion."
+    },
+    {
+      "check_name": "raw_fk_check: customers.zip_prefix -> geolocation.zip_prefix (soft)",
+      "table_name": "customers",
+      "status": "WARN",
+      "metric_value": "279",
+      "threshold": "0",
+      "details": "Soft ZIP-prefix gap retained for transparency."
+    },
+    {
+      "check_name": "raw_fk_check: sellers.zip_prefix -> geolocation.zip_prefix (soft)",
+      "table_name": "sellers",
+      "status": "WARN",
+      "metric_value": "7",
+      "threshold": "0",
+      "details": "Soft ZIP-prefix gap retained for transparency."
+    },
+    {
+      "check_name": "reconcile_order_count",
+      "table_name": "fact_orders",
+      "status": "PASS",
+      "metric_value": "orders=99441, fact=99441",
+      "threshold": "exact match",
+      "details": "fact_orders must have exact 1:1 row grain with cleaned orders."
+    },
+    {
+      "check_name": "reconcile_items_total",
+      "table_name": "fact_orders",
+      "status": "PASS",
+      "metric_value": "items=13591643.70, fact=13591643.70",
+      "threshold": "abs diff <= 0.01",
+      "details": "Sum of item prices must match after order-grain aggregation."
+    },
+    {
+      "check_name": "reconcile_freight_total",
+      "table_name": "fact_orders",
+      "status": "PASS",
+      "metric_value": "freight=2251909.54, fact=2251909.54",
+      "threshold": "abs diff <= 0.01",
+      "details": "Sum of freight values must match after order-grain aggregation."
+    },
+    {
+      "check_name": "reconcile_payment_total",
+      "table_name": "fact_orders",
+      "status": "PASS",
+      "metric_value": "payments=16008872.12, fact=16008872.12",
+      "threshold": "abs diff <= 0.01",
+      "details": "Sum of payment values must match after order-grain aggregation."
+    }
+  ],
+  "notes": [
+    "Original raw CSV files inside data/raw/ were never modified.",
+    "Customer retention & repeat-order sequencing use customer_unique_id (not per-order customer_id).",
+    "order_items, order_payments, and order_reviews were aggregated to order_id grain before joining into fact_orders to prevent financial double-counting.",
+    "Soft ZIP-prefix mismatches against geolocation are reported for transparency and do NOT exclude valid customers or sellers."
+  ]
+}

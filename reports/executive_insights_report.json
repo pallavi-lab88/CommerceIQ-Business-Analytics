@@ -1,0 +1,528 @@
+{
+  "generated_at_utc": "2027-01-01T16:47:56.489841+00:00",
+  "data_source": "OLIST_REAL",
+  "backend": "parquet",
+  "observed_date_range": {
+    "start": "2016-09-04",
+    "end": "2018-10-17"
+  },
+  "rfm_reference_date": "2018-09-04",
+  "financial_disclaimer": "Item GMV (SUM of product prices), Freight Charges, Gross Order Value (Items + Freight), and Customer Payments are reported separately. GMV is NOT company profit or net revenue because the Olist dataset does not include COGS, commissions, refunds, marketing, or operating costs.",
+  "sales_summary": {
+    "total_orders": 99441,
+    "delivered_orders": 96478,
+    "canceled_or_unavailable_orders": 1234,
+    "item_gmv": 13591643.7,
+    "freight_charges": 2251909.54,
+    "gross_order_value": 15843553.24,
+    "customer_payments": 16008872.12,
+    "payment_minus_gross_diff": 165318.88,
+    "aov_item_gmv": 137.75,
+    "aov_gross_order_value": 160.58,
+    "freight_share_of_gross_pct": 14.21
+  },
+  "customer_summary": {
+    "total_unique_customers": 96096,
+    "new_only_customers": 93099,
+    "returning_customers": 2997,
+    "repeat_purchase_rate_pct": 3.12,
+    "avg_orders_per_customer": 1.0348,
+    "avg_lifetime_item_gmv": 141.44,
+    "median_lifetime_item_gmv": 89.0,
+    "avg_lifetime_payments": 166.59
+  },
+  "cohort_month1_avg_retention_pct": 4.57,
+  "logistics_summary": {
+    "total_orders": 99441,
+    "eligible_delivered_orders": 96470,
+    "undelivered_excluded_from_sla": 2971,
+    "on_time_delivered_orders": 88644,
+    "late_delivered_orders": 7826,
+    "on_time_delivery_rate_pct": 91.89,
+    "late_delivery_rate_pct": 8.11,
+    "avg_delivery_days": 12.56,
+    "median_delivery_days": 10.22,
+    "avg_estimated_delivery_days": 23.74,
+    "avg_delay_days_all_delivered": -11.18,
+    "avg_delay_days_late_only": 9.55,
+    "canceled_orders": 625,
+    "unavailable_orders": 609,
+    "cancellation_plus_unavailable_rate_pct": 1.24
+  },
+  "top_categories": [
+    {
+      "category_name_en": "health_beauty",
+      "orders_count": 8836,
+      "items_sold": 9670,
+      "item_gmv": 1258681.34,
+      "freight_charges": 182566.73,
+      "avg_review_score": 4.18,
+      "canceled_orders": 36,
+      "avg_selling_price": 130.16,
+      "freight_to_gmv_pct": 14.5,
+      "cancellation_rate_pct": 0.41,
+      "gmv_share_pct": 9.26,
+      "cumulative_gmv_pct": 9.26,
+      "pareto_class": "A (Top 80%)"
+    },
+    {
+      "category_name_en": "watches_gifts",
+      "orders_count": 5624,
+      "items_sold": 5991,
+      "item_gmv": 1205005.68,
+      "freight_charges": 100535.93,
+      "avg_review_score": 4.07,
+      "canceled_orders": 20,
+      "avg_selling_price": 201.14,
+      "freight_to_gmv_pct": 8.34,
+      "cancellation_rate_pct": 0.36,
+      "gmv_share_pct": 8.87,
+      "cumulative_gmv_pct": 18.13,
+      "pareto_class": "A (Top 80%)"
+    },
+    {
+      "category_name_en": "bed_bath_table",
+      "orders_count": 9417,
+      "items_sold": 11115,
+      "item_gmv": 1036988.68,
+      "freight_charges": 204693.04,
+      "avg_review_score": 3.97,
+      "canceled_orders": 18,
+      "avg_selling_price": 93.3,
+      "freight_to_gmv_pct": 19.74,
+      "cancellation_rate_pct": 0.19,
+      "gmv_share_pct": 7.63,
+      "cumulative_gmv_pct": 25.76,
+      "pareto_class": "A (Top 80%)"
+    },
+    {
+      "category_name_en": "sports_leisure",
+      "orders_count": 7720,
+      "items_sold": 8641,
+      "item_gmv": 988048.97,
+      "freight_charges": 168607.51,
+      "avg_review_score": 4.17,
+      "canceled_orders": 47,
+      "avg_selling_price": 114.34,
+      "freight_to_gmv_pct": 17.06,
+      "cancellation_rate_pct": 0.61,
+      "gmv_share_pct": 7.27,
+      "cumulative_gmv_pct": 33.03,
+      "pareto_class": "A (Top 80%)"
+    },
+    {
+      "category_name_en": "computers_accessories",
+      "orders_count": 6689,
+      "items_sold": 7827,
+      "item_gmv": 911954.32,
+      "freight_charges": 147318.08,
+      "avg_review_score": 4.03,
+      "canceled_orders": 35,
+      "avg_selling_price": 116.51,
+      "freight_to_gmv_pct": 16.15,
+      "cancellation_rate_pct": 0.52,
+      "gmv_share_pct": 6.71,
+      "cumulative_gmv_pct": 39.74,
+      "pareto_class": "A (Top 80%)"
+    }
+  ],
+  "top_states": [
+    {
+      "customer_state": "SP",
+      "total_orders": 41746,
+      "unique_customers": 40302,
+      "item_gmv": 5202955.05,
+      "freight_charges": 718723.07,
+      "gross_order_value": 5921678.12,
+      "customer_payments": 5998226.96,
+      "aov_item_gmv": 124.63,
+      "gmv_share_pct": 38.28
+    },
+    {
+      "customer_state": "RJ",
+      "total_orders": 12852,
+      "unique_customers": 12384,
+      "item_gmv": 1824092.67,
+      "freight_charges": 305589.31,
+      "gross_order_value": 2129681.98,
+      "customer_payments": 2144379.69,
+      "aov_item_gmv": 141.93,
+      "gmv_share_pct": 13.42
+    },
+    {
+      "customer_state": "MG",
+      "total_orders": 11635,
+      "unique_customers": 11259,
+      "item_gmv": 1585308.03,
+      "freight_charges": 270853.46,
+      "gross_order_value": 1856161.49,
+      "customer_payments": 1872257.26,
+      "aov_item_gmv": 136.25,
+      "gmv_share_pct": 11.66
+    },
+    {
+      "customer_state": "RS",
+      "total_orders": 5466,
+      "unique_customers": 5277,
+      "item_gmv": 750304.02,
+      "freight_charges": 135522.74,
+      "gross_order_value": 885826.76,
+      "customer_payments": 890898.54,
+      "aov_item_gmv": 137.27,
+      "gmv_share_pct": 5.52
+    },
+    {
+      "customer_state": "PR",
+      "total_orders": 5045,
+      "unique_customers": 4882,
+      "item_gmv": 683083.76,
+      "freight_charges": 117851.68,
+      "gross_order_value": 800935.44,
+      "customer_payments": 811156.38,
+      "aov_item_gmv": 135.4,
+      "gmv_share_pct": 5.03
+    }
+  ],
+  "payment_distribution": [
+    {
+      "payment_type": "credit_card",
+      "payment_records": 76795,
+      "unique_orders": 76505,
+      "total_payment_value": 12542084.19,
+      "avg_payment_value": 163.32,
+      "avg_installments": 3.51,
+      "payment_share_pct": 78.34
+    },
+    {
+      "payment_type": "boleto",
+      "payment_records": 19784,
+      "unique_orders": 19784,
+      "total_payment_value": 2869361.27,
+      "avg_payment_value": 145.03,
+      "avg_installments": 1.0,
+      "payment_share_pct": 17.92
+    },
+    {
+      "payment_type": "voucher",
+      "payment_records": 5775,
+      "unique_orders": 3866,
+      "total_payment_value": 379436.87,
+      "avg_payment_value": 65.7,
+      "avg_installments": 1.0,
+      "payment_share_pct": 2.37
+    },
+    {
+      "payment_type": "debit_card",
+      "payment_records": 1529,
+      "unique_orders": 1528,
+      "total_payment_value": 217989.79,
+      "avg_payment_value": 142.57,
+      "avg_installments": 1.0,
+      "payment_share_pct": 1.36
+    },
+    {
+      "payment_type": "not_defined",
+      "payment_records": 3,
+      "unique_orders": 3,
+      "total_payment_value": 0.0,
+      "avg_payment_value": 0.0,
+      "avg_installments": 1.0,
+      "payment_share_pct": 0.0
+    }
+  ],
+  "rfm_segments": [
+    {
+      "segment": "Champions",
+      "customer_count": 960,
+      "avg_recency_days": 94.23,
+      "avg_frequency": 2.19,
+      "avg_monetary_item_gmv": 326.78,
+      "total_monetary_item_gmv": 313710.96,
+      "customer_share_pct": 1.01,
+      "gmv_share_pct": 2.32
+    },
+    {
+      "segment": "Loyal Customers",
+      "customer_count": 45,
+      "avg_recency_days": 192.67,
+      "avg_frequency": 3.38,
+      "avg_monetary_item_gmv": 369.24,
+      "total_monetary_item_gmv": 16616.02,
+      "customer_share_pct": 0.05,
+      "gmv_share_pct": 0.12
+    },
+    {
+      "segment": "Potential Loyalists",
+      "customer_count": 14997,
+      "avg_recency_days": 96.99,
+      "avg_frequency": 1.02,
+      "avg_monetary_item_gmv": 264.74,
+      "total_monetary_item_gmv": 3970249.25,
+      "customer_share_pct": 15.79,
+      "gmv_share_pct": 29.42
+    },
+    {
+      "segment": "New Customers",
+      "customer_count": 22093,
+      "avg_recency_days": 94.82,
+      "avg_frequency": 1.0,
+      "avg_monetary_item_gmv": 55.71,
+      "total_monetary_item_gmv": 1230889.55,
+      "customer_share_pct": 23.26,
+      "gmv_share_pct": 9.12
+    },
+    {
+      "segment": "At Risk",
+      "customer_count": 30463,
+      "avg_recency_days": 285.64,
+      "avg_frequency": 1.04,
+      "avg_monetary_item_gmv": 164.11,
+      "total_monetary_item_gmv": 4999421.76,
+      "customer_share_pct": 32.07,
+      "gmv_share_pct": 37.05
+    },
+    {
+      "segment": "Hibernating Customers",
+      "customer_count": 26432,
+      "avg_recency_days": 407.65,
+      "avg_frequency": 1.02,
+      "avg_monetary_item_gmv": 112.12,
+      "total_monetary_item_gmv": 2963513.2,
+      "customer_share_pct": 27.83,
+      "gmv_share_pct": 21.96
+    }
+  ],
+  "worst_delivery_states": [
+    {
+      "customer_state": "AL",
+      "eligible_delivered_orders": 397,
+      "late_orders": 95,
+      "avg_delivery_days": 24.54,
+      "avg_estimated_days": 32.58,
+      "avg_delay_days_all_delivered": -8.03,
+      "avg_delay_days_late_only": 9.25,
+      "on_time_orders": 302,
+      "on_time_delivery_rate_pct": 76.07,
+      "late_delivery_rate_pct": 23.93
+    },
+    {
+      "customer_state": "MA",
+      "eligible_delivered_orders": 717,
+      "late_orders": 141,
+      "avg_delivery_days": 21.57,
+      "avg_estimated_days": 30.46,
+      "avg_delay_days_all_delivered": -8.89,
+      "avg_delay_days_late_only": 9.97,
+      "on_time_orders": 576,
+      "on_time_delivery_rate_pct": 80.33,
+      "late_delivery_rate_pct": 19.67
+    },
+    {
+      "customer_state": "PI",
+      "eligible_delivered_orders": 476,
+      "late_orders": 76,
+      "avg_delivery_days": 19.46,
+      "avg_estimated_days": 30.09,
+      "avg_delay_days_all_delivered": -10.63,
+      "avg_delay_days_late_only": 12.3,
+      "on_time_orders": 400,
+      "on_time_delivery_rate_pct": 84.03,
+      "late_delivery_rate_pct": 15.97
+    },
+    {
+      "customer_state": "CE",
+      "eligible_delivered_orders": 1279,
+      "late_orders": 196,
+      "avg_delivery_days": 21.27,
+      "avg_estimated_days": 31.38,
+      "avg_delay_days_all_delivered": -10.11,
+      "avg_delay_days_late_only": 14.33,
+      "on_time_orders": 1083,
+      "on_time_delivery_rate_pct": 84.68,
+      "late_delivery_rate_pct": 15.32
+    },
+    {
+      "customer_state": "SE",
+      "eligible_delivered_orders": 335,
+      "late_orders": 51,
+      "avg_delivery_days": 21.52,
+      "avg_estimated_days": 30.85,
+      "avg_delay_days_all_delivered": -9.33,
+      "avg_delay_days_late_only": 16.89,
+      "on_time_orders": 284,
+      "on_time_delivery_rate_pct": 84.78,
+      "late_delivery_rate_pct": 15.22
+    }
+  ],
+  "satisfaction_by_outcome": [
+    {
+      "delivery_outcome": "Delivered On Time",
+      "total_orders": 88644,
+      "reviewed_orders": 88163,
+      "avg_review_score": 4.29,
+      "low_score_orders": 8130,
+      "five_star_orders": 55045,
+      "low_score_pct": 9.22,
+      "five_star_pct": 62.44
+    },
+    {
+      "delivery_outcome": "Delivered Late",
+      "total_orders": 7826,
+      "reviewed_orders": 7661,
+      "avg_review_score": 2.57,
+      "low_score_orders": 4142,
+      "five_star_orders": 1703,
+      "low_score_pct": 54.07,
+      "five_star_pct": 22.23
+    },
+    {
+      "delivery_outcome": "In Transit / Pending",
+      "total_orders": 1737,
+      "reviewed_orders": 1649,
+      "avg_review_score": 1.82,
+      "low_score_orders": 1252,
+      "five_star_orders": 158,
+      "low_score_pct": 75.92,
+      "five_star_pct": 9.58
+    },
+    {
+      "delivery_outcome": "Canceled / Unavailable",
+      "total_orders": 1234,
+      "reviewed_orders": 1200,
+      "avg_review_score": 1.67,
+      "low_score_orders": 970,
+      "five_star_orders": 102,
+      "low_score_pct": 80.83,
+      "five_star_pct": 8.5
+    }
+  ],
+  "monthly_sales_months_count": 25,
+  "active_sellers_count": 3095,
+  "active_products_count": 32951,
+  "peak_cancellation_month": {
+    "year_month": "2018-10",
+    "total_orders": 4,
+    "canceled_orders": 4,
+    "unavailable_orders": 0,
+    "total_lost_orders": 4,
+    "lost_item_gmv": 0.0,
+    "cancellation_rate_pct": 100.0,
+    "combined_loss_rate_pct": 100.0
+  },
+  "insights": [
+    {
+      "priority": "HIGH",
+      "metric": "Monthly Item GMV (MoM Change)",
+      "time_period": "2018-10",
+      "supporting_value": "0.00 (-100.00% MoM)",
+      "comparison_or_evidence": "Item GMV decreased by 100.00% compared with the preceding consecutive month across 4 orders. (Check whether the final month is a partial calendar month before acting.)",
+      "suggested_business_action": "Investigate category-level order volume and marketing calendar changes for the observed month; confirm full-month completeness before adjusting inventory targets."
+    },
+    {
+      "priority": "MEDIUM",
+      "metric": "Category Item GMV Share (Pareto Concentration)",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "health_beauty: 1,258,681.34 (9.26% share)",
+      "comparison_or_evidence": "18 of 74 categories account for ~80% of Item GMV. By comparison, 'home_comfort_2' shows the highest freight-to-GMV ratio at 53.97%.",
+      "suggested_business_action": "Prioritize catalog depth and seller SLA tracking in Pareto Class A categories, and evaluate shipping bundles or regional fulfillment options for high freight-ratio categories."
+    },
+    {
+      "priority": "HIGH",
+      "metric": "Late Delivery Rate & Review Score Association",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "8.11% late (7,826 / 96,470 eligible delivered)",
+      "comparison_or_evidence": "Average review score is 4.29 for on-time delivered orders versus 2.57 for late delivered orders \u2014 delivery delays are associated with lower review scores (observational correlation; does not establish sole causation). Highest observed delay rate is state AL at 23.93% (397 eligible orders).",
+      "suggested_business_action": "Audit carrier transit times and seller dispatch windows in high-delay states, and test more conservative estimated delivery dates where late arrivals frequently coincide with low ratings."
+    },
+    {
+      "priority": "HIGH",
+      "metric": "Repeat Purchase Rate (customer_unique_id)",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "3.12% (2,997 / 96,096 unique buyers)",
+      "comparison_or_evidence": "Average historical orders per unique buyer is 1.0348; the majority of observed buyers placed only a single order during the tracked window.",
+      "suggested_business_action": "Test post-delivery follow-up campaigns and targeted second-order incentives for high-monetary first-time buyers ('Potential Loyalists' and 'New Customers' segments)."
+    },
+    {
+      "priority": "MEDIUM",
+      "metric": "At-Risk & Hibernating RFM Segments",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "59.90% of customers (59.01% of historical Item GMV)",
+      "comparison_or_evidence": "These lower-recency segments average 1.03 orders per customer, indicating low repeat activity within the observed window.",
+      "suggested_business_action": "Run controlled win-back experiments focused on higher-spend 'At Risk' buyers and measure incremental return rate before expanding discounts to hibernating cohorts."
+    },
+    {
+      "priority": "LOW",
+      "metric": "Order Cancellation & Unavailability Rate",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "1.24% (625 canceled, 609 unavailable)",
+      "comparison_or_evidence": "Computed across 99,441 total orders; undelivered orders are tracked separately from delivered SLA late-rate calculations.",
+      "suggested_business_action": "Monitor stock-sync delays among sellers with elevated unavailability counts and review cancellation reasons prior to checkout fulfillment handoff."
+    },
+    {
+      "priority": "LOW",
+      "metric": "Top-10 Seller GMV Concentration",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "13.15% of Item GMV across 3,095 active sellers",
+      "comparison_or_evidence": "Largest observed seller (4869f7a5dfa277a7dca6462dcf3b52b2) processed 1,132 orders using anti-fan-out order-seller aggregation.",
+      "suggested_business_action": "Adopt tiered seller scorecards tracking on-time delivery %, cancellation %, and average review score (separating multi-seller orders)."
+    }
+  ],
+  "recommendations": [
+    {
+      "priority": "HIGH",
+      "metric": "Monthly Item GMV (MoM Change)",
+      "time_period": "2018-10",
+      "supporting_value": "0.00 (-100.00% MoM)",
+      "comparison_or_evidence": "Item GMV decreased by 100.00% compared with the preceding consecutive month across 4 orders. (Check whether the final month is a partial calendar month before acting.)",
+      "suggested_business_action": "Investigate category-level order volume and marketing calendar changes for the observed month; confirm full-month completeness before adjusting inventory targets."
+    },
+    {
+      "priority": "MEDIUM",
+      "metric": "Category Item GMV Share (Pareto Concentration)",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "health_beauty: 1,258,681.34 (9.26% share)",
+      "comparison_or_evidence": "18 of 74 categories account for ~80% of Item GMV. By comparison, 'home_comfort_2' shows the highest freight-to-GMV ratio at 53.97%.",
+      "suggested_business_action": "Prioritize catalog depth and seller SLA tracking in Pareto Class A categories, and evaluate shipping bundles or regional fulfillment options for high freight-ratio categories."
+    },
+    {
+      "priority": "HIGH",
+      "metric": "Late Delivery Rate & Review Score Association",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "8.11% late (7,826 / 96,470 eligible delivered)",
+      "comparison_or_evidence": "Average review score is 4.29 for on-time delivered orders versus 2.57 for late delivered orders \u2014 delivery delays are associated with lower review scores (observational correlation; does not establish sole causation). Highest observed delay rate is state AL at 23.93% (397 eligible orders).",
+      "suggested_business_action": "Audit carrier transit times and seller dispatch windows in high-delay states, and test more conservative estimated delivery dates where late arrivals frequently coincide with low ratings."
+    },
+    {
+      "priority": "HIGH",
+      "metric": "Repeat Purchase Rate (customer_unique_id)",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "3.12% (2,997 / 96,096 unique buyers)",
+      "comparison_or_evidence": "Average historical orders per unique buyer is 1.0348; the majority of observed buyers placed only a single order during the tracked window.",
+      "suggested_business_action": "Test post-delivery follow-up campaigns and targeted second-order incentives for high-monetary first-time buyers ('Potential Loyalists' and 'New Customers' segments)."
+    },
+    {
+      "priority": "MEDIUM",
+      "metric": "At-Risk & Hibernating RFM Segments",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "59.90% of customers (59.01% of historical Item GMV)",
+      "comparison_or_evidence": "These lower-recency segments average 1.03 orders per customer, indicating low repeat activity within the observed window.",
+      "suggested_business_action": "Run controlled win-back experiments focused on higher-spend 'At Risk' buyers and measure incremental return rate before expanding discounts to hibernating cohorts."
+    },
+    {
+      "priority": "LOW",
+      "metric": "Order Cancellation & Unavailability Rate",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "1.24% (625 canceled, 609 unavailable)",
+      "comparison_or_evidence": "Computed across 99,441 total orders; undelivered orders are tracked separately from delivered SLA late-rate calculations.",
+      "suggested_business_action": "Monitor stock-sync delays among sellers with elevated unavailability counts and review cancellation reasons prior to checkout fulfillment handoff."
+    },
+    {
+      "priority": "LOW",
+      "metric": "Top-10 Seller GMV Concentration",
+      "time_period": "2016-09-04 to 2018-10-17",
+      "supporting_value": "13.15% of Item GMV across 3,095 active sellers",
+      "comparison_or_evidence": "Largest observed seller (4869f7a5dfa277a7dca6462dcf3b52b2) processed 1,132 orders using anti-fan-out order-seller aggregation.",
+      "suggested_business_action": "Adopt tiered seller scorecards tracking on-time delivery %, cancellation %, and average review score (separating multi-seller orders)."
+    }
+  ]
+}

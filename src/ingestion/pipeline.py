@@ -143,7 +143,6 @@ def main(argv: list[str] | None = None) -> int:
         csv_dir = processed_dir / "csv"
         export_reporting_csvs(bundle, csv_dir)
 
-    duration = time.perf_counter() - start_time
     payload = build_report_payload(
         bundle=bundle,
         checks=checks,

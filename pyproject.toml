@@ -1,0 +1,33 @@
+[project]
+name = "commerceiq"
+version = "0.1.0"
+description = "AI-Powered E-Commerce Business Intelligence platform built on the Olist Brazilian E-Commerce dataset."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+authors = [
+    { name = "Pallavi B R" }
+]
+keywords = ["ecommerce", "analytics", "business-intelligence", "etl", "postgresql", "streamlit", "forecasting"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning:pkg_resources"
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "app", "database", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

@@ -1,0 +1,33 @@
+# Optional Docker Compose configuration for local PostgreSQL.
+# Requires Docker Desktop (optional — a native Windows PostgreSQL install also works).
+# Usage:
+#   copy .env.example .env   (and update DB_PASSWORD)
+#   docker compose up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: commerceiq-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${DB_NAME:-commerceiq}
+      POSTGRES_USER: ${DB_USER:-commerceiq_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - commerceiq_pgdata:/var/lib/postgresql/data
+      - ./sql/01_schema_postgres.sql:/docker-entrypoint-initdb.d/01_schema_postgres.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-commerceiq_user} -d ${DB_NAME:-commerceiq}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Lightweight memory limit suited for an 8 GB RAM Windows laptop
+    mem_limit: 512m
+
+volumes:
+  commerceiq_pgdata:
+    name: commerceiq_pgdata

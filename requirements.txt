@@ -1,0 +1,28 @@
+# CommerceIQ – Python 3.11 Dependencies
+# All packages are free, open-source, and selected to run efficiently
+# on a Windows 11 laptop (Intel i5, 8 GB RAM) using pre-built binary wheels.
+
+# Core Data Processing
+pandas>=2.2.0,<3.0.0
+numpy>=1.26.0,<2.0.0
+pyarrow>=15.0.0,<19.0.0
+
+# Database & ORM
+SQLAlchemy>=2.0.29,<3.0.0
+psycopg2-binary>=2.9.9,<3.0.0
+
+# Configuration & Environment
+python-dotenv>=1.0.1,<2.0.0
+
+# Machine Learning & Forecasting
+scikit-learn>=1.4.2,<2.0.0
+joblib>=1.4.0,<2.0.0
+
+# Visualization & Web App
+plotly>=5.20.0,<6.0.0
+streamlit>=1.33.0,<2.0.0
+
+# Testing & Code Quality (Development)
+pytest>=8.1.0,<9.0.0
+pytest-cov>=5.0.0,<6.0.0
+ruff>=0.4.0,<1.0.0

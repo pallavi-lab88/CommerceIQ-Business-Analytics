@@ -1,0 +1,77 @@
+# CommerceIQ – Python & Analytics Environment
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets and local environment configuration
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.pfx
+*.p12
+kaggle.json
+
+# Data files (real Olist dataset is downloaded locally, never committed)
+data/raw/*.csv
+data/raw/*.zip
+data/processed/*.csv
+data/processed/*.parquet
+data/processed/*.feather
+# Allow clearly labeled small sample/documentation files if added later
+!data/sample/.gitkeep
+
+# Local databases & Docker volumes
+*.db
+*.sqlite
+*.sqlite3
+postgres_data/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Testing & linting caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Logs
+logs/
+*.log
+
+# Trained model binaries & generated demo artifacts
+*.joblib
+reports/demo_ml/
+reports/ml/*.html
+reports/ml/*.csv
+reports/ml/*.joblib
+# Power BI temporary / local cache files
+powerbi/*.pbix.bak
+powerbi/*.tmp
+powerbi/~$*
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# IDEs & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo

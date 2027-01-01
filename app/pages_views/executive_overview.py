@@ -5,7 +5,7 @@ from __future__ import annotations
 import plotly.express as px
 import streamlit as st
 
-from app.data_service import FilteredView, render_empty_state
+from app.data_service import FilteredView, get_cached_insights_payload, render_empty_state
 from app.ui_theme import (
     INDIGO,
     NAVY,
@@ -23,7 +23,6 @@ from src.analytics import (
     compute_sales_summary,
     compute_top_categories,
 )
-from src.insights.generator import generate_executive_insights
 
 
 def render_executive_overview(view: FilteredView, dataset: AnalyticsDataset) -> None:
@@ -141,24 +140,9 @@ def render_executive_overview(view: FilteredView, dataset: AnalyticsDataset) -> 
         else:
             render_empty_state("No category data available for this selection.")
 
-    # Business Insights Highlight
+    # Business Insights Highlight (cached across reruns & shared with Page 8)
     st.markdown("### Key Automated Insights")
-    filtered_ds = AnalyticsDataset(
-        tables={
-            "dim_customers": dataset["dim_customers"],
-            "dim_sellers": view.dim_sellers,
-            "dim_products": view.dim_products,
-            "dim_date": dataset["dim_date"],
-            "orders": dataset["orders"],
-            "order_items": view.order_items,
-            "order_payments": view.order_payments,
-            "order_reviews": view.order_reviews,
-            "fact_orders": view.fact_orders,
-        },
-        data_source=dataset.data_source,
-        backend=dataset.backend,
-    )
-    insights_payload = generate_executive_insights(filtered_ds)
+    insights_payload = get_cached_insights_payload(view.filter_key, view, dataset)
     for ins in insights_payload["insights"][:4]:
         st.markdown(
             f"""

@@ -1,6 +1,15 @@
-"""Page 6: AI Forecasting & Explainable ML."""
+"""Page 6: AI Forecasting & Explainable ML (CPU-optimized for free-tier hosting).
+
+Key optimizations:
+- Uses an on-demand mode selector (`st.radio`) instead of eager `st.tabs` so
+  ONLY the selected ML analysis runs (cuts Page 6 CPU time dramatically).
+- Uses `@st.cache_resource` keyed on lightweight immutable filter signatures so
+  trained models are NEVER retrained on page refresh or unrelated UI clicks.
+"""
 
 from __future__ import annotations
+
+from typing import Any
 
 import pandas as pd
 import plotly.express as px
@@ -18,37 +27,51 @@ from app.ui_theme import (
     style_plotly_fig,
 )
 from src.analytics import AnalyticsDataset
-from src.forecasting.customer_segmentation import run_customer_segmentation
-from src.forecasting.delivery_delay import run_delivery_delay_prediction
-from src.forecasting.sales_forecasting import run_sales_forecasting
 
 
-@st.cache_data(ttl=600, show_spinner=False)
+@st.cache_resource(max_entries=4, show_spinner=False)
 def _cached_forecast(
-    fact_orders: pd.DataFrame,
+    cache_key: tuple[Any, ...],
+    _fact_orders: pd.DataFrame,
     freq: str,
     horizon: int,
-) -> dict:
-    return run_sales_forecasting(fact_orders, freq=freq, horizon=horizon)
+) -> dict[str, Any]:
+    """Train & cache sales forecast model once per filter/freq/horizon signature."""
+    del cache_key
+    from src.forecasting.sales_forecasting import run_sales_forecasting
+
+    return run_sales_forecasting(_fact_orders, freq=freq, horizon=horizon)
 
 
-@st.cache_data(ttl=600, show_spinner=False)
-def _cached_segmentation(fact_orders: pd.DataFrame) -> dict:
-    return run_customer_segmentation(fact_orders)
+@st.cache_resource(max_entries=4, show_spinner=False)
+def _cached_segmentation(
+    cache_key: tuple[Any, ...],
+    _fact_orders: pd.DataFrame,
+) -> dict[str, Any]:
+    """Train & cache K-Means RFM clustering once per filter signature."""
+    del cache_key
+    from src.forecasting.customer_segmentation import run_customer_segmentation
+
+    return run_customer_segmentation(_fact_orders)
 
 
-@st.cache_data(ttl=600, show_spinner=False)
+@st.cache_resource(max_entries=4, show_spinner=False)
 def _cached_delay_model(
-    fact_orders: pd.DataFrame,
-    order_items: pd.DataFrame,
-    products: pd.DataFrame,
-    sellers: pd.DataFrame,
-) -> dict:
-    return run_delivery_delay_prediction(fact_orders, order_items, products, sellers)
+    cache_key: tuple[Any, ...],
+    _fact_orders: pd.DataFrame,
+    _order_items: pd.DataFrame,
+    _products: pd.DataFrame,
+    _sellers: pd.DataFrame,
+) -> dict[str, Any]:
+    """Train & cache leak-free delay-risk classifier once per filter signature."""
+    del cache_key
+    from src.forecasting.delivery_delay import run_delivery_delay_prediction
+
+    return run_delivery_delay_prediction(_fact_orders, _order_items, _products, _sellers)
 
 
 def render_ai_forecasting(view: FilteredView, dataset: AnalyticsDataset) -> None:
-    """Render sales forecasting, model comparison, uncertainty bands, K-Means & delay ML."""
+    """Render sales forecasting, K-Means clustering, or delay risk on demand."""
     render_page_header(
         title="AI Forecasting & Explainable ML",
         subtitle="Chronological train/validation/test evaluation with honest baseline eligibility and zero target leakage.",
@@ -61,11 +84,18 @@ def render_ai_forecasting(view: FilteredView, dataset: AnalyticsDataset) -> None
         render_empty_state()
         return
 
-    tab_fc, tab_km, tab_delay = st.tabs(
-        ["Sales Forecasting", "K-Means Clustering", "Delivery Delay Risk"]
+    # Run ONLY the selected ML workflow to prevent unnecessary CPU spikes on free tiers.
+    selected_analysis = st.radio(
+        "Select ML Analysis",
+        options=["Sales Forecasting", "K-Means Clustering", "Delivery Delay Risk"],
+        horizontal=True,
+        label_visibility="collapsed",
     )
+    st.markdown("---")
 
-    with tab_fc:
+    base_key = (view.filter_key, len(view.fact_orders))
+
+    if selected_analysis == "Sales Forecasting":
         c_cfg1, c_cfg2 = st.columns([1, 1])
         with c_cfg1:
             freq = st.selectbox("Aggregation Frequency", options=["W-MON", "D"], index=0)
@@ -73,7 +103,9 @@ def render_ai_forecasting(view: FilteredView, dataset: AnalyticsDataset) -> None
             horizon = st.slider("Future Forecast Horizon (Periods)", min_value=4, max_value=16, value=8)
 
         with st.spinner("Evaluating forecasting baselines and ML models chronologically..."):
-            fc_res = _cached_forecast(view.fact_orders, freq=freq, horizon=horizon)
+            fc_res = _cached_forecast(
+                (base_key, freq, horizon), view.fact_orders, freq=freq, horizon=horizon
+            )
 
         if fc_res.get("status") != "COMPLETED":
             st.warning(fc_res.get("reason", "Insufficient data for sales forecasting."))
@@ -86,7 +118,12 @@ def render_ai_forecasting(view: FilteredView, dataset: AnalyticsDataset) -> None
             with k1:
                 render_kpi_card("Selected Model", fc_res["selected_model"], "Lowest val MAE", accent="indigo")
             with k2:
-                render_kpi_card("Test MAE", f"R$ {sel_test['mae']:,.2f}", f"RMSE: R$ {sel_test['rmse']:,.2f}", accent="teal")
+                render_kpi_card(
+                    "Test MAE",
+                    f"R$ {sel_test['mae']:,.2f}",
+                    f"RMSE: R$ {sel_test['rmse']:,.2f}",
+                    accent="teal",
+                )
             with k3:
                 wape_txt = f"{sel_test['wape_pct']:.2f}%" if sel_test["wape_pct"] is not None else "N/A"
                 render_kpi_card("Test WAPE", wape_txt, "Weighted Abs % Error", accent="navy")
@@ -102,7 +139,12 @@ def render_ai_forecasting(view: FilteredView, dataset: AnalyticsDataset) -> None
 
             fig = go.Figure()
             fig.add_trace(
-                go.Scatter(x=hist_df["period_start"], y=hist_df["item_gmv"], name="Historical Actual GMV", line=dict(color=NAVY, width=2))
+                go.Scatter(
+                    x=hist_df["period_start"],
+                    y=hist_df["item_gmv"],
+                    name="Historical Actual GMV",
+                    line=dict(color=NAVY, width=2),
+                )
             )
             fig.add_trace(
                 go.Scatter(
@@ -161,9 +203,9 @@ def render_ai_forecasting(view: FilteredView, dataset: AnalyticsDataset) -> None
                     "macroeconomic shifts, or stockouts. Multi-step recursive forecasts compound errors."
                 )
 
-    with tab_km:
+    elif selected_analysis == "K-Means Clustering":
         with st.spinner("Evaluating K-Means clusters with silhouette score..."):
-            km_res = _cached_segmentation(view.fact_orders)
+            km_res = _cached_segmentation(base_key, view.fact_orders)
         if km_res.get("status") != "COMPLETED":
             st.warning(km_res.get("reason", "Insufficient customers for clustering."))
         else:
@@ -194,10 +236,14 @@ def render_ai_forecasting(view: FilteredView, dataset: AnalyticsDataset) -> None
             st.dataframe(pd.DataFrame(km_res["crosstab_vs_rule_rfm"]), use_container_width=True, hide_index=True)
             render_csv_download(clusters_df, "commerceiq_kmeans_clusters.csv")
 
-    with tab_delay:
+    else:
         with st.spinner("Evaluating leak-free pre-dispatch delay prediction..."):
             delay_res = _cached_delay_model(
-                view.fact_orders, view.order_items, view.dim_products, view.dim_sellers
+                base_key,
+                view.fact_orders,
+                view.order_items,
+                view.dim_products,
+                view.dim_sellers,
             )
         if delay_res.get("status") != "COMPLETED":
             st.warning(f"Prediction skipped ({delay_res.get('status')}): {delay_res.get('reason')}")
@@ -214,6 +260,7 @@ def render_ai_forecasting(view: FilteredView, dataset: AnalyticsDataset) -> None
                 var_name="metric",
                 value_name="score",
             ).dropna(subset=["score"])
+            melted["score"] = melted["score"].astype(float)
             fig_d = px.bar(
                 melted,
                 x="metric",

@@ -25,7 +25,11 @@ This guide explains how to deploy **CommerceIQ** optionally on **free Streamlit 
 - **Entry point:** [streamlit_app.py](../streamlit_app.py) — thin root wrapper that enables `DEMO_MODE=true` automatically when no `DATABASE_URL`, `DB_PASSWORD`, or real Parquet file is present (so local full-data mode stays unaffected).
 - **Lean dependencies:** [requirements-deploy.txt](../requirements-deploy.txt) *(or standard [requirements.txt](../requirements.txt) — Community Cloud supports `requirements.txt` out of the box)*.
 - **Streamlit theme & config:** [.streamlit/config.toml](../.streamlit/config.toml) (`headless = true`, `gatherUsageStats = false`, Navy/Indigo/Teal palette).
-- **Caching & safe error handling:** [app/data_service.py](../app/data_service.py) uses `@st.cache_data(ttl=600)` and graceful empty-state/error messages.
+- **Caching & safe error handling:**
+  - `load_cached_dataset()` uses **`@st.cache_resource`** so immutable real or synthetic data is loaded/generated **once per process** (zero pickling/copying or repeated synthetic regeneration).
+  - Filtered views, filter bounds, shared Page 1/Page 8 insights payloads, and CSV export bytes use **`@st.cache_data`** keyed on lightweight immutable filter signatures (no full DataFrame hashing on widget clicks).
+  - `app/streamlit_app.py` **lazy-imports only the currently selected page** module.
+  - `app/pages_views/ai_forecasting.py` runs **only the selected ML analysis** via an on-demand radio selector and caches trained models with **`@st.cache_resource`** so models are never retrained on page refresh.
 
 ---
 

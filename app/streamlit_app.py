@@ -1,13 +1,21 @@
 """CommerceIQ – Enterprise E-Commerce Business Intelligence Web Application.
 
-Launch from repository root (Windows PowerShell):
+Optimized for free-tier hosting (Streamlit Community Cloud) & 8 GB RAM laptops:
+- Loads ONLY the currently selected page module via lazy imports.
+- Reuses immutable dataset objects via `@st.cache_resource`.
+- Caches filtered views, insights, and CSV bytes via `@st.cache_data`.
+
+Launch locally (Windows PowerShell):
     streamlit run app/streamlit_app.py
 """
 
 from __future__ import annotations
 
+import importlib
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -20,26 +28,41 @@ from app.data_service import (  # noqa: E402
     get_filter_bounds,
     load_cached_dataset,
 )
-from app.pages_views.ai_forecasting import render_ai_forecasting  # noqa: E402
-from app.pages_views.business_recommendations import render_business_recommendations  # noqa: E402
-from app.pages_views.customer_intelligence import render_customer_intelligence  # noqa: E402
-from app.pages_views.data_quality import render_data_quality  # noqa: E402
-from app.pages_views.executive_overview import render_executive_overview  # noqa: E402
-from app.pages_views.logistics_intelligence import render_logistics_intelligence  # noqa: E402
-from app.pages_views.sales_intelligence import render_sales_intelligence  # noqa: E402
-from app.pages_views.seller_intelligence import render_seller_intelligence  # noqa: E402
 from app.ui_theme import inject_custom_css  # noqa: E402
 from src.config import load_settings  # noqa: E402
 
-PAGES = {
-    "Executive Overview": render_executive_overview,
-    "Sales Intelligence": render_sales_intelligence,
-    "Customer Intelligence": render_customer_intelligence,
-    "Seller Intelligence": render_seller_intelligence,
-    "Logistics Intelligence": render_logistics_intelligence,
-    "AI Forecasting": render_ai_forecasting,
-    "Data Quality": render_data_quality,
-    "Business Recommendations": render_business_recommendations,
+# Map page titles to (module_path, function_name) for true lazy imports.
+PAGE_SPECS: dict[str, tuple[str, str]] = {
+    "Executive Overview": ("app.pages_views.executive_overview", "render_executive_overview"),
+    "Sales Intelligence": ("app.pages_views.sales_intelligence", "render_sales_intelligence"),
+    "Customer Intelligence": (
+        "app.pages_views.customer_intelligence",
+        "render_customer_intelligence",
+    ),
+    "Seller Intelligence": ("app.pages_views.seller_intelligence", "render_seller_intelligence"),
+    "Logistics Intelligence": (
+        "app.pages_views.logistics_intelligence",
+        "render_logistics_intelligence",
+    ),
+    "AI Forecasting": ("app.pages_views.ai_forecasting", "render_ai_forecasting"),
+    "Data Quality": ("app.pages_views.data_quality", "render_data_quality"),
+    "Business Recommendations": (
+        "app.pages_views.business_recommendations",
+        "render_business_recommendations",
+    ),
+}
+
+
+def _load_page_renderer(page_name: str) -> Callable[[Any, Any], None]:
+    """Import and return ONLY the selected dashboard page renderer."""
+    module_path, func_name = PAGE_SPECS[page_name]
+    module = importlib.import_module(module_path)
+    return getattr(module, func_name)
+
+
+# Lazy registry kept exported for test/inspection compatibility.
+PAGES: dict[str, Callable[[Any, Any], None]] = {
+    name: (lambda view, ds, _n=name: _load_page_renderer(_n)(view, ds)) for name in PAGE_SPECS
 }
 
 
@@ -60,7 +83,7 @@ def main() -> None:
 
         selected_page = st.radio(
             "Navigation",
-            options=list(PAGES.keys()),
+            options=list(PAGE_SPECS.keys()),
             index=0,
         )
         st.markdown("---")
@@ -74,7 +97,7 @@ def main() -> None:
             ),
         )
 
-    # Load data cleanly with explicit error handling
+    # Load immutable dataset once per process via @st.cache_resource
     try:
         with st.spinner("Loading CommerceIQ warehouse data..."):
             dataset = load_cached_dataset(use_demo_mode=use_demo)
@@ -97,7 +120,6 @@ def main() -> None:
 
     min_dt, max_dt, all_categories, all_states = get_filter_bounds(dataset)
 
-    # Initialize session_state keys cleanly for Reset Filters support
     filter_signature = f"{dataset.data_source}_{min_dt}_{max_dt}"
     if st.session_state.get("ciq_filter_sig") != filter_signature:
         st.session_state["ciq_filter_sig"] = filter_signature
@@ -152,8 +174,8 @@ def main() -> None:
         selected_states=selected_states,
     )
 
-    # Render active page
-    PAGES[selected_page](filtered_view, dataset)
+    # Import and render ONLY the selected page module
+    _load_page_renderer(selected_page)(filtered_view, dataset)
 
 
 if __name__ == "__main__":

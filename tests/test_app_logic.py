@@ -126,4 +126,9 @@ def test_hosted_entrypoint_boots_and_renders_all_8_pages_without_exception(
     for page_name in expected_pages:
         at.sidebar.radio[0].set_value(page_name).run()
         assert not at.exception, f"Page '{page_name}' raised exception: {at.exception}"
+        if page_name == "AI Forecasting":
+            # Verify all 3 on-demand ML views execute cleanly when selected
+            for ml_mode in ("Sales Forecasting", "K-Means Clustering", "Delivery Delay Risk"):
+                at.radio[0].set_value(ml_mode).run()
+                assert not at.exception, f"AI Forecasting '{ml_mode}' raised: {at.exception}"
 
